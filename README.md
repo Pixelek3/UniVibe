@@ -6,7 +6,7 @@ Bezpieczny najem i zgrana ekipa dla studentów. Klikalny prototyp aplikacji webo
 **Projekt wykonali:** Maciej Latos i Karolina Sadurska
 
 ## Uruchomienie
-Bez instalacji: otwórz plik `index.html` w przeglądarce.
+Bez instalacji: otwórz plik `index.html` w przeglądarce. Działa też bez internetu (czcionka, zdjęcia i biblioteka map są w repozytorium); tylko podkład prawdziwej mapy wymaga sieci, bez niej widać mapę poglądową.
 
 Albo jako lokalny serwer:
 ```
@@ -34,6 +34,8 @@ styles.css        style
 app.js            logika, widoki, dane przykładowe
 data/uczelnie.js  wykaz uczelni
 tests/smoke.py    test wszystkich ekranów (Playwright)
+vendor/           czcionka Figtree i biblioteka map Leaflet (lokalnie, działa bez internetu)
+img/ph/           zdjęcia wnętrz z Unsplash (400 i 800 px)
 icons/            favicon, ikony aplikacji (iOS, Android/PWA), site.webmanifest
 share.png         obrazek do udostępniania linku (1200×630, źródło: brand/share-card.html)
 brand/logo/       logo: wersje SVG, koncepty i ich porównanie

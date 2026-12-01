@@ -76,13 +76,13 @@ const uLine=o=>o.u.map(x=>`${us(x[0])} ${x[1]} min`).join(' · ');
 const myMin=o=>{const x=o.u.find(x=>x[0]===S.uni);return x?x[1]:null};
 
 /* zdjęcia wnętrz z Unsplash (licencja Unsplash, darmowe); 0 sypialnia, 1 salon, 2 kuchnia, 3 kącik do nauki.
-   Ładowane z sieci; bez internetu zdjęcie znika (onerror) i widać ilustrację SVG pod spodem. */
+   Pliki lokalne w img/ph (400 i 800 px, srcset); gdyby pliku brakowało, zdjęcie znika i widać ilustrację SVG. */
 const PH=[
  ['1615874959474-d609969a20ed','1560185893-a55cbc8c57e8','1618221118493-9cfa1a1c00da','1562438668-bcf0ca6578f0','1595526114035-0d45ed16cfbf','1566665797739-1674de7a421a','1758060215425-303300b1c7e2','1674162406360-df5ec5eb97e4'],
  ['1502672260266-1c1ef2d93688','1560185007-5f0bb1866cab','1560184897-67f4a3f9a7fa','1560185127-6ed189bf02f4','1667959284037-97d4e06508d0','1631679706909-1844bbd07221','1781249144484-f5969c55e54e'],
  ['1663811397261-916af74a9363','1689043528099-2ba014dd7c64','1669103148197-539672dbdeff','1642497590397-7f4384a19966','1737233463795-34fccdfc67bb','1721522000055-795cf74e9856','1645500178047-873ba6551adf'],
  ['1787784543094-38d1ad52db3a','1778835548903-4c22d991bec6','1787837152807-615e4dd7f849','1650094983020-89c3dfa9ce0d','1585128833500-ec98262cb4f5']];
-const photo=(o,sc,main)=>{const p=PH[sc]||PH[0];return `<img class="rph" src="https://images.unsplash.com/photo-${p[hash((o.id||0)+'-'+sc+(main?'m':''))%p.length]}?auto=format&fit=crop&w=720&q=70" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`};
+const photo=(o,sc,main)=>{const p=PH[sc]||PH[0];const f='img/ph/'+p[hash((o.id||0)+'-'+sc+(main?'m':''))%p.length];return `<img class="rph" src="${f}-800.jpg" srcset="${f}-400.jpg 400w, ${f}-800.jpg 800w" sizes="(max-width:700px) 92vw, 40vw" alt="" loading="lazy" decoding="async" onerror="this.remove()">`};
 const SC_TYPE={'pokój':[0,3],'pokój dwuosobowy':[3,0],'całe mieszkanie':[1,2]};
 const room=(o,sc)=>{const h=o.hue,id=o.id||0,main=sc===undefined;if(main){const p=SC_TYPE[o.typ]||[0,3];sc=p[id%2]}
  const wall=`hsl(${h} 46% 89%)`,wall2=`hsl(${h} 38% 83%)`,fl=`hsl(${(h+25)%360} 32% 60%)`,fl2=`hsl(${(h+25)%360} 30% 52%)`,acc=`hsl(${(h+180)%360} 38% 45%)`,acc2=`hsl(${(h+180)%360} 38% 36%)`,wood='hsl(28 38% 42%)',wood2='hsl(28 38% 34%)',wh=`hsl(${h} 25% 97%)`;
