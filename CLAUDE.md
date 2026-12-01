@@ -31,7 +31,10 @@ Czysty HTML/CSS/JS, bez frameworka i bez kroku budowania. Otwórz `index.html` w
 
 - `index.html`: szkielet (nagłówek, `<main id="app">`, dolne zakładki, kontenery na pokaz, okna i powiadomienia)
 - `styles.css`: wszystkie style; kolory jako zmienne CSS w `:root`, tryb ciemny przez klasę `dk` (jasny wymuszony: `lt`)
-  oraz `prefers-color-scheme`; NIE używaj `light-dark()` (nie działało w podglądzie)
+  oraz `prefers-color-scheme`; NIE używaj `light-dark()` (nie działało w podglądzie).
+  Wygląd według taste-skill (opis na górze `styles.css`): interfejs neutralny (biel / prawie czerń #0e0d10),
+  jeden akcent `--brand` #ff5b3a z ciemnym tekstem `--on-brand` (biały na nim ma za mały kontrast), czcionka Figtree,
+  promienie `--r-sm/md/lg`, bez fioletu; hover: przycisk 1 px w górę, karta z linkiem 2 px, zdjęcie zoom 1.03
 - `app.js`: cała logika w jednym bloku `{ ... }`
 - `data/uczelnie.js`: 358 uczelni w 98 miastach (`nazwa|miasto|typ`)
 - `data/miasta.js`: współrzędne tych 98 miast (`CITY_GEO`) do mapy ofert
