@@ -36,6 +36,32 @@ with sync_playwright() as p:
             page.click('[data-act=tourn]')
         if not page.query_selector('.cover'):
             problems.append(f'{width}px: pokaz nie dotarł do slajdu końcowego')
+    # zapamiętywanie po odświeżeniu, porównanie i reset konta
+    page = browser.new_page(viewport={'width': 1280, 'height': 844})
+    page.on('pageerror', lambda e: problems.append(f'JS error: {e}'))
+    page.goto(URL + '#oferta-3')
+    page.wait_for_timeout(300)
+    page.click('[data-act=save][data-v="3"]')
+    page.click('[data-act=cmp][data-v="3"]')
+    page.reload()
+    page.wait_for_timeout(300)
+    page.goto(URL + '#zapisane')
+    page.wait_for_timeout(200)
+    if page.locator('.savedc').count() != 1:
+        problems.append('zapisana oferta nie przetrwała odświeżenia')
+    page.goto(URL + '#porownaj')
+    page.wait_for_timeout(200)
+    if page.locator('.cmpo thead th').count() != 2:
+        problems.append('porównanie nie pokazuje zapisanej oferty')
+    page.click('#meb')
+    page.click('#pop [data-act=resetacc]')
+    with page.expect_navigation():
+        page.click('[data-act=resetgo]')
+    page.wait_for_timeout(300)
+    page.goto(URL + '#zapisane')
+    page.wait_for_timeout(200)
+    if page.locator('.savedc').count() != 0:
+        problems.append('reset konta nie usunął zapisanych ofert')
     browser.close()
 
 print('\n'.join(problems) or 'OK: wszystkie ekrany działają')

@@ -64,4 +64,5 @@ Najważniejsze elementy `app.js`:
 - Zachowaj działanie na szerokości 390 px (telefon) i 1280 px (komputer), bez poziomego przewijania strony
 - Każdy nowy tekst w obu językach; liczby w EN z kropką dziesiętną
 - Dane przykładowe zawsze oznaczaj jako przykładowe; nie dopisuj zmyślonych opinii ani wyników
-- Po zmianach uruchom test: `python3 tests/smoke.py` (wymaga `pip install playwright && playwright install chromium`)
+- Po zmianach uruchom test: `python tests/smoke.py` (Windows; gdzie indziej `python3`), wymaga `pip install playwright` i `python -m playwright install chromium`.
+  Test przechodzi przez wszystkie ekrany (PL/EN, 390 i 1280 px), pokaz, zapamiętywanie po odświeżeniu i reset konta
