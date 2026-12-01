@@ -1,0 +1,55 @@
+# UniVibe: kontekst projektu dla Claude Code
+
+Klikalny prototyp aplikacji webowej (komputer + telefon) na zajęcia z przedsiębiorczości.
+Autorzy: Maciej Latos, Karolina Sadurska. Używany na prezentacji na zajęciach.
+
+## O pomyśle
+Platforma bezpiecznego najmu dla studentów (szczególnie I roku spoza miasta uczelni).
+Najpierw dobiera współlokatorów (quiz stylu życia, kierunek studiów), potem ekipa wybiera
+zweryfikowane mieszkanie z pełnymi kosztami podanymi z góry.
+
+Dokumenty źródłowe (poza repo): opis aplikacji, PD1 (8 hipotez biznesowych), PD2 (ankieta
+N=68, 23–27.11.2026), PD3 (finansowanie: Zrzutka.pl 30 000 zł + anioł biznesu COBIN 300 000 zł za 15%).
+
+Kluczowe liczby, których używa aplikacja (nie zmieniaj bez sprawdzenia w dokumentach):
+- Rynek: 1 322 841 studentów (GUS 2025/26), SAM 436,5 tys. (AMRON 2026), cel 40 tys. użytkowników w 1. roku
+- Ankieta: 73,5% skorzystałoby, 36,8% główne/jedyne źródło (próg 25%), 85,3% zgoda na weryfikację (próg 60%),
+  88,2% mimo mniejszej liczby ofert (próg 50%); najważniejszy argument: pełne koszty 32,4%, sprawdzone ogłoszenia 25%,
+  weryfikacja 20,6%, dobór współlokatorów 13,2%
+- Ceny: Premium 20 zł/mies. lub 50 zł na zawsze; wyróżnienie 7 dni 35 zł, 14 dni 50 zł;
+  opłata od właściciela 250 zł za wynajęty pokój (po podpisaniu umowy); student 0 zł prowizji
+- Koszty: start 44 550 zł, stałe 1 100 zł/mies.; przychód 1. rok 96 000 zł (PD1 liczy 95 600 zł, bo wyróżnienie po 49 zł)
+- Plan miast: Kraków działa (MVP), Poznań 2027, Wrocław 2028, Warszawa i Trójmiasto 2029, reszta 2030
+
+Znane niespójności w dokumentach (aplikacja je opisuje, nie ukrywa):
+- nazwa: PD1 i PD2 mówią „StudentNest”, aplikacja i opis „UniVibe”
+- wyróżnienie 14 dni: 50 zł w cenniku PD1, 49 zł w wyliczeniu przychodu
+- przychód na użytkownika: PD3 ok. 2,9 zł, z liczb PD1 wychodzi ok. 2,39 zł
+
+## Architektura
+Czysty HTML/CSS/JS, bez frameworka i bez kroku budowania. Otwórz `index.html` w przeglądarce.
+
+- `index.html`: szkielet (nagłówek, `<main id="app">`, dolne zakładki, kontenery na pokaz, okna i powiadomienia)
+- `styles.css`: wszystkie style; kolory jako zmienne CSS w `:root`, tryb ciemny przez klasę `dk` (jasny wymuszony: `lt`)
+  oraz `prefers-color-scheme`; NIE używaj `light-dark()` (nie działało w podglądzie)
+- `app.js`: cała logika w jednym bloku `{ ... }`
+- `data/uczelnie.js`: 358 uczelni w 98 miastach (`nazwa|miasto|typ`)
+
+Najważniejsze elementy `app.js`:
+- `S`: cały stan aplikacji (miasto, język, rola, ekipa, czaty, pokaz…); stan znika po odświeżeniu (celowo)
+- `L('tekst PL','text EN')`: KAŻDY tekst w interfejsie musi mieć wersję PL i EN; dane z dwiema wersjami to tablice `[pl,en]`, czyta je `lt()`
+- `V.<nazwa>`: widoki zwracające HTML; routing po hashu (`#oferty`, `#oferta-3`, `#ekipa`, `#wlasciciel`…), funkcja `route()`
+- widoki właściciela: `wlasciciel`, `kandydaci`, `dodaj`, `rozliczenia` (przełączają rolę na właściciela)
+- akcje: przyciski mają `data-act="nazwa"`, obsługa w obiekcie `ACT`; pola filtrów `data-in`, formularze `data-form`
+- `AFTER[widok]`: kod uruchamiany po narysowaniu widoku (filtry, wykres, swipe)
+- `TOUR`: kroki pokazu `[hash, [tytuł PL, EN], [opis PL, EN], selektor do podświetlenia, przygotowanie]`
+- `offersFor(miasto)`: oferty z Krakowa są ręcznie wpisane (`K`), dla innych miast generowane deterministycznie
+  z mnożnikiem cen `PF`
+- `room(oferta, scena)`: ilustracje wnętrz w SVG (0 sypialnia, 1 salon, 2 kuchnia, 3 pokój do nauki)
+- `esc()`: escapuj wszystko, co wpisuje użytkownik, zanim trafi do HTML
+
+## Zasady przy zmianach
+- Zachowaj działanie na szerokości 390 px (telefon) i 1280 px (komputer), bez poziomego przewijania strony
+- Każdy nowy tekst w obu językach; liczby w EN z kropką dziesiętną
+- Dane przykładowe zawsze oznaczaj jako przykładowe; nie dopisuj zmyślonych opinii ani wyników
+- Po zmianach uruchom test: `python3 tests/smoke.py` (wymaga `pip install playwright && playwright install chromium`)

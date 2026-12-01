@@ -1,0 +1,13 @@
+# Claude Code: lokalne kopie robocze i ustawienia
+.claude/worktrees/
+.claude/settings.local.json
+
+# System i edytory
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python (test)
+__pycache__/
+*.pyc

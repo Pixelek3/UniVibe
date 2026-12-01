@@ -1,0 +1,42 @@
+"""Test dymny: otwiera każdy ekran po polsku i po angielsku, na telefonie i komputerze.
+Sprawdza błędy JavaScript i poziome przewijanie strony.
+Uruchomienie: pip install playwright && playwright install chromium && python3 tests/smoke.py
+"""
+import pathlib, sys
+from playwright.sync_api import sync_playwright
+
+URL = (pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri()
+VIEWS = ['start', 'oferty', 'oferta-3', 'ekipa', 'czat', 'konto', 'weryfikacja', 'quiz', 'rejestracja',
+         'wlasciciel', 'kandydaci', 'dodaj', 'rozliczenia', 'premium', 'projekt', 'hipotezy',
+         'prywatnosc', 'zbiorka', 'sciana', 'erasmus']
+
+problems = []
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    for width in (390, 1280):
+        page = browser.new_page(viewport={'width': width, 'height': 844})
+        page.on('pageerror', lambda e: problems.append(f'JS error: {e}'))
+        for lang in ('pl', 'en'):
+            page.goto(URL + '#start')
+            page.wait_for_timeout(300)
+            page.click(f'#lang [data-l={lang}]')
+            for view in VIEWS:
+                page.goto(URL + '#' + view)
+                page.wait_for_timeout(150)
+                sw = page.evaluate('document.documentElement.scrollWidth')
+                if sw > width:
+                    problems.append(f'{width}px {lang} #{view}: strona szersza niż ekran ({sw}px)')
+        # pokaz od początku do końca
+        page.goto(URL + '#start')
+        page.wait_for_timeout(300)
+        page.click('.tourbtn')
+        page.click('[data-act=tourgo]')
+        for _ in range(15):
+            page.wait_for_timeout(250)
+            page.click('[data-act=tourn]')
+        if not page.query_selector('.cover'):
+            problems.append(f'{width}px: pokaz nie dotarł do slajdu końcowego')
+    browser.close()
+
+print('\n'.join(problems) or 'OK: wszystkie ekrany działają')
+sys.exit(1 if problems else 0)
