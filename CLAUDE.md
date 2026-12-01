@@ -45,7 +45,10 @@ Najważniejsze elementy `app.js`:
 - `TOUR`: kroki pokazu `[hash, [tytuł PL, EN], [opis PL, EN], selektor do podświetlenia, przygotowanie]`
 - `offersFor(miasto)`: oferty z Krakowa są ręcznie wpisane (`K`), dla innych miast generowane deterministycznie
   z mnożnikiem cen `PF`
-- `room(oferta, scena)`: ilustracje wnętrz w SVG (0 sypialnia, 1 salon, 2 kuchnia, 3 pokój do nauki)
+- `room(oferta, scena)`: ilustracje wnętrz w SVG (0 sypialnia, 1 salon, 2 kuchnia, 3 pokój do nauki),
+  przykryte zdjęciem z Unsplash (`PH`, licencja Unsplash, ładowane z sieci); bez internetu zdjęcie znika i widać SVG.
+  Nie używaj zdjęć z prawdziwych ogłoszeń (prawa autorskie, cudze mieszkania)
+- przełączanie Student/Właściciel jest tylko w menu profilu (awatar w prawym górnym rogu)
 - `esc()`: escapuj wszystko, co wpisuje użytkownik, zanim trafi do HTML
 
 ## Zasady przy zmianach
