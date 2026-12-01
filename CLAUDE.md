@@ -35,16 +35,24 @@ Czysty HTML/CSS/JS, bez frameworka i bez kroku budowania. Otwórz `index.html` w
   Wygląd według taste-skill (opis na górze `styles.css`): interfejs neutralny (biel / prawie czerń #0e0d10),
   jeden akcent `--brand` #ff5b3a z ciemnym tekstem `--on-brand` (biały na nim ma za mały kontrast), czcionka Figtree,
   promienie `--r-sm/md/lg`, bez fioletu; hover: przycisk 1 px w górę, karta z linkiem 2 px, zdjęcie zoom 1.03
-- `app.js`: cała logika w jednym bloku `{ ... }`
+- `js/*.js`: cała logika w 11 zwykłych skryptach (NIE modułach: aplikacja ma działać z pliku, a moduły nie działają z file://).
+  Wszystkie dzielą jeden zakres globalny i ładują się w kolejności z `index.html`:
+  dane (stan S, L(), ikony) → oferty → ludzie → widoki → pokaz → zdarzenia → zbiorka → prywatnosc → aplikacja (route, ACT) → funkcje → start.
+  Kod wykonywany od razu przy ładowaniu może używać tylko tego, co zdefiniowano we wcześniejszych plikach;
+  nie nazywaj zmiennych globalnych tak jak właściwości przeglądarki (`top`, `name`, `status`, `location`...).
+  Leaflet to `window.L` (bo `L` to funkcja tłumaczeń), ładowany dopiero przy widoku „Mapa” (`loadLeaflet()`)
+- stan użytkownika zapamiętywany w localStorage (`uv-state`, `saveState()` po każdym `route()`), „Zresetuj konto” go czyści;
+  nowe pole stanu, które ma przetrwać odświeżenie, dopisz do `KEEP` w `js/funkcje.js`
+- `vendor/` (Figtree, Leaflet) i `img/ph/` (zdjęcia 400/800 px): wszystko lokalnie, żeby działało bez internetu
 - `data/uczelnie.js`: 358 uczelni w 98 miastach (`nazwa|miasto|typ`)
-- logo: `LOGO(tło, znak)` w `app.js` (nagłówek w `index.html`, stopka, okładka pokazu) to wersja na małe rozmiary;
+- logo: `LOGO(tło, znak)` w `js/ludzie.js` (nagłówek w `index.html`, stopka, okładka pokazu) to wersja na małe rozmiary;
   wzorce w `brand/logo/`, favicon i ikony w `icons/`, podgląd linku `share.png`. Nie wracaj do starego domku
 - `data/miasta.js`: współrzędne tych 98 miast (`CITY_GEO`) do mapy ofert
 - mapa ofert: Leaflet 1.9.4 z cdnjs + kafelki OpenStreetMap (`realMap()`); w kodzie Leaflet to `window.L`,
   bo `L` to funkcja tłumaczeń. Kraków ma współrzędne dzielnic w `KRK`, inne miasta rozkładają oferty wokół centrum.
   Bez internetu lub gdy kafelki są blokowane wraca stara mapa poglądowa w SVG
 
-Najważniejsze elementy `app.js`:
+Najważniejsze elementy kodu w `js/`:
 - `S`: cały stan aplikacji (miasto, język, rola, ekipa, czaty, pokaz…); stan znika po odświeżeniu (celowo)
 - `L('tekst PL','text EN')`: KAŻDY tekst w interfejsie musi mieć wersję PL i EN; dane z dwiema wersjami to tablice `[pl,en]`, czyta je `lt()`
 - `V.<nazwa>`: widoki zwracające HTML; routing po hashu (`#oferty`, `#oferta-3`, `#ekipa`, `#wlasciciel`…), funkcja `route()`

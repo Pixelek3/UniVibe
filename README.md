@@ -31,7 +31,7 @@ Wszystkie oferty, osoby i kwoty w aplikacji są przykładowe.
 ```
 index.html        szkielet strony
 styles.css        style
-app.js            logika, widoki, dane przykładowe
+js/               logika w 11 skryptach (dane, oferty, widoki, pokaz, routing, zapisane…)
 data/uczelnie.js  wykaz uczelni
 tests/smoke.py    test wszystkich ekranów (Playwright)
 vendor/           czcionka Figtree i biblioteka map Leaflet (lokalnie, działa bez internetu)
