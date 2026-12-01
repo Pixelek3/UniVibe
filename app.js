@@ -292,7 +292,7 @@ V.czat=()=>{const keys=Object.keys(S.chats);let k=S.chatWith&&S.chats[S.chatWith
  const list=`<div class="clist">${keys.map(x=>{const c=S.chats[x];const last=c.m[c.m.length-1];return `<button class="ci ${x===k?'on':''}" data-act="open" data-v="${x}"><div class="av" style="background:hsl(${c.hue} 45% 42%)">${c.ini||c.n[0]}</div><div style="flex:1;text-align:left"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(c.n)}</b>${c.unread?'<span class="dot"></span>':''}</div><p class="mut ell">${last?(last[0]?L('Ty: ','You: '):'')+esc(txt(last)):L('Nowa rozmowa','New conversation')}</p></div></button>`}).join('')}</div>`;
  const conv=cur?`<div class="conv"><div class="chead"><button class="chip cbk" data-act="close" aria-label="${L('Wróć','Back')}">←</button><div class="av" style="background:hsl(${cur.hue} 45% 42%)">${cur.ini||cur.n[0]}</div><div style="flex:1"><b>${esc(cur.n)}</b><p class="mut" style="font-size:13px">${esc(lt(cur.sub))}</p></div>${cur.offer?`<a class="chip" style="display:inline-flex;align-items:center" href="#oferta-${cur.offer}">${L('Oferta','Listing')}</a>`:''}</div>
  ${cur.kind==='o'?`<div class="safe">${ic('shield',18)} ${L('Nie wysyłaj pieniędzy przed obejrzeniem mieszkania i podpisaniem umowy. UniVibe nigdy nie prosi o przelew w czacie.','Never send money before viewing the flat and signing a contract. UniVibe never asks for transfers in chat.')}</div>`:''}
- <div class="msgs" id="msgs">${cur.m.map(x=>`<div class="mg ${x[0]?'me':''}">${esc(txt(x))}</div>`).join('')}</div>
+ <div class="msgs" id="msgs" aria-live="polite">${cur.m.map(x=>`<div class="mg ${x[0]?'me':''}">${esc(txt(x))}</div>`).join('')}</div>
  <form class="cform" data-form="send"><input class="inp" id="cin" placeholder="${L('Napisz wiadomość','Write a message')}" autocomplete="off" aria-label="${L('Wiadomość','Message')}"><button class="btn pri" type="submit">${L('Wyślij','Send')}</button></form>
  ${S.premium?'':`<p class="mut lim">${L('Darmowe konto','Free account')}: ${Math.max(0,10-S.sent)} / 10 ${L('wiadomości dziś','messages left today')}. <a href="#premium">${L('Premium bez limitu','Unlimited with Premium')}</a></p>`}</div>`:`<div class="conv emptyc"><p class="mut">${L('Wybierz rozmowę z listy.','Pick a conversation.')}</p></div>`;
  return `<h1>${L('Wiadomości','Messages')}</h1><div class="chat ${k?'has':''}">${list}${conv}</div>`};
@@ -466,9 +466,11 @@ const NOTI={student:[
 const NI={student:0,owner:0};
 function notify(){if(!S.live||S.tour>=0||S.cover||S.modal||document.hidden)return;const L0=NOTI[S.role];while(NI[S.role]<L0.length){const n=L0[NI[S.role]++]();if(n){showNote(n);return}}}
 function showNote(n){const w=document.getElementById('ntw');w.querySelectorAll('.nt').forEach(x=>x.remove());const av=n.a[0]==='ic'?`<div class="av" style="background:var(--brand)">${ic(n.a[1],18)}</div>`:`<div class="av" style="background:hsl(${n.a[1]} 45% 42%)">${n.a[0]}</div>`;
- const a=document.createElement('a');a.className='nt';a.href='#'+n.h;a.setAttribute('role','status');a.innerHTML=`${av}<div style="flex:1"><small>UniVibe · ${L('teraz','now')}</small><p>${esc(n.t)}</p></div><button class="chip" type="button" aria-label="${L('Zamknij','Close')}">✕</button>`;
+ /* powiadomienie: link i osobny przycisk zamknięcia (przycisk w linku to niepoprawny HTML) */
+ const a=document.createElement('div');a.className='nt';a.setAttribute('role','status');a.innerHTML=`<a class="nt-l" href="#${n.h}">${av}<div style="flex:1"><small>UniVibe · ${L('teraz','now')}</small><p>${esc(n.t)}</p></div></a><button class="chip" type="button" aria-label="${L('Zamknij powiadomienie','Close notification')}">✕</button>`;
  const close=()=>{a.classList.add('out');setTimeout(()=>a.remove(),RM.matches?0:300)};
- a.addEventListener('click',e=>{if(e.target.closest('button')){e.preventDefault();close();return}if(n.chat){S.chatWith=n.chat}close()});
+ a.querySelector('button').addEventListener('click',close);
+ a.querySelector('a').addEventListener('click',()=>{if(n.chat){S.chatWith=n.chat}close()});
  w.appendChild(a);setTimeout(close,7000)}
 setTimeout(()=>{notify();setInterval(notify,15000)},6000);
 function spotlight(){document.querySelectorAll('.spot').forEach(e=>e.classList.remove('spot'));if(S.tour<0)return;const sel=TOUR[S.tour][3];if(!sel)return;
@@ -602,7 +604,7 @@ const shortlistHTML=()=>{const team=PEOPLE.filter(p=>S.team.includes(p.id));cons
   <div class="sact">${it.sent?`<span class="tag ok">${ic('check',14)} ${L('Zapytanie wysłane','Enquiry sent')}</span>`:yes?`<button class="btn pri" data-act="gsend" data-v="${i}">${ic('chat',18)} ${L('Wyślij wspólne zapytanie','Send joint enquiry')}</button>`:`<div class="row" style="gap:6px"><button class="chip ${it.v[0]==='y'?'on':''}" data-act="vote" data-v="${i}" data-x="y">${L('Tak','Yes')}</button><button class="chip ${it.v[0]==='n'?'on':''}" data-act="vote" data-v="${i}" data-x="n">${L('Nie','No')}</button></div><span class="mut" style="font-size:13px">${anyNo?L('Ktoś jest na nie','Someone said no'):L('Czekamy na głosy','Waiting for votes')}</span>`}</div></div>`}).join(''):`<p class="mut" style="margin-top:10px">${L('Dodajcie oferty przyciskiem „Do listy” przy mieszkaniach obok albo „Pokaż ekipie” w karcie oferty.','Add listings with “Add” next to the flats on the right, or “Share with group” on a listing page.')}</p>`}</div>`};
 const OWNV=['wlasciciel','kandydaci','dodaj','rozliczenia'];
 V.kandydaci=V.dodaj=V.rozliczenia=()=>V.wlasciciel();
-function header(){const ow=S.role==='owner';
+function header(){const ow=S.role==='owner';document.getElementById('skip').textContent=L('Przejdź do treści','Skip to content');
  document.getElementById('meb').innerHTML=ow?'<div class="av" style="background:hsl(150 45% 36%)">MW</div>':'<div class="av" style="background:#2f6fb0">OK</div>';
  document.getElementById('meb').setAttribute('aria-label',(ow?'Marek W.':'Ola K.')+', '+L('menu konta','account menu'));
  document.getElementById('pop').innerHTML=`<b>${L('Widok aplikacji','App view')}</b><button type="button" class="who ${ow?'':'on'}" data-r="student"><div class="av" style="background:#2f6fb0">OK</div><div><b>Ola K.</b><small>${L('Studentka szukająca pokoju','Student looking for a room')}</small></div></button><button type="button" class="who ${ow?'on':''}" data-r="owner"><div class="av" style="background:hsl(150 45% 36%)">MW</div><div><b>Marek W.</b><small>${L('Właściciel mieszkań','Landlord')}</small></div></button>
@@ -622,8 +624,8 @@ function route(keep){const h=location.hash.slice(1)||'start';const m=h.match(/^(
  const NAV=ow?[['wlasciciel',L('Panel','Dashboard'),'home',L('Panel','Dashboard')],['kandydaci',L('Kandydaci','Applicants'),'team',L('Kandydaci','Applicants')],['dodaj',L('Dodaj ofertę','Add listing'),'plus',L('Dodaj','Add')],['rozliczenia',L('Rozliczenia','Billing'),'coins',L('Rozliczenia','Billing')],['projekt',L('O projekcie','About'),'doc',L('Projekt','About')]]
   :[['start',L('Start','Home'),'home',L('Start','Home')],['oferty',L('Oferty','Listings'),'search',L('Oferty','Listings')],['ekipa',L('Współlokatorzy','Flatmates'),'team',L('Ekipa','Group')],['czat',L('Wiadomości','Messages'),'chat',L('Czat','Chat')],['projekt',L('O projekcie','About'),'doc',L('Projekt','About')]];
  const TABS=ow?NAV:NAV.slice(0,4).concat([['konto','','user',L('Konto','Account')]]);
- document.getElementById('nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}" class="${act===n[0]?'on':''}">${n[1]}</a>`).join('');
- document.getElementById('tabs').innerHTML=TABS.map(n=>`<a href="#${n[0]}" class="${act===n[0]?'on':''}">${ic(n[2])}${n[3]}</a>`).join('');
+ document.getElementById('nav').innerHTML=NAV.map(n=>`<a href="#${n[0]}" class="${act===n[0]?'on':''}"${act===n[0]?' aria-current="page"':''}>${n[1]}</a>`).join('');
+ document.getElementById('tabs').innerHTML=TABS.map(n=>`<a href="#${n[0]}" class="${act===n[0]?'on':''}"${act===n[0]?' aria-current="page"':''}>${ic(n[2])}${n[3]}</a>`).join('');
  document.getElementById('cityb').innerHTML=`${ic('pin',18)}<span>${S.city}</span>`;document.getElementById('cityb').setAttribute('aria-label',L('Miasto: ','City: ')+S.city);
  document.querySelectorAll('#lang button').forEach(b=>{b.classList.toggle('on',b.dataset.l===S.lang);b.setAttribute('aria-pressed',b.dataset.l===S.lang)});
  header();
@@ -758,6 +760,18 @@ const saveState=()=>{if(resetting)return;try{const o={v:1,saved:[...S.saved],ext
 addEventListener('pagehide',saveState);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveState()});
 ACT.resetacc=()=>{setPop(false);modal(`<h2>${L('Zresetować konto?','Reset your account?')}</h2><p>${L('Usuniemy wszystko, co aplikacja zapamiętała: zapisane oferty, porównanie, quiz, ekipę, czaty, weryfikację, Premium, wpłaty na zbiórkę i dodane ogłoszenia. Tego nie da się cofnąć.','We’ll delete everything the app remembered: saved listings, comparison, quiz, group, chats, verification, Premium, crowdfunding pledges and added listings. This can’t be undone.')}</p><p class="mut" style="font-size:14px">${L('Język i tryb jasny lub ciemny zostaną bez zmian.','Language and light or dark mode stay as they are.')}</p><div class="row"><button class="btn" style="flex:1" data-act="fx">${L('Anuluj','Cancel')}</button><button class="btn pri" style="flex:1" data-act="resetgo">${L('Zresetuj konto','Reset account')}</button></div>`)};
 ACT.resetgo=()=>{resetting=true;try{localStorage.removeItem('uv-state')}catch(e){}location.hash='start';location.reload()};
+
+/* ================= dostępność: fokus w oknach, menu profilu, link do treści ================= */
+const FOC='a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])';
+let mOpener=null;
+new MutationObserver(()=>{const box=document.querySelector('#modalw .mbox');
+ if(box){if(!mOpener)mOpener=document.activeElement;if(!box.contains(document.activeElement)){const f=box.querySelector(FOC);if(f)f.focus()}}
+ else if(mOpener){const o=mOpener;mOpener=null;if(document.body.contains(o))o.focus()}}).observe(document.getElementById('modalw'),{childList:true,subtree:true});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Tab'){const box=document.querySelector('#modalw .mbox');if(!box)return;const f=[...box.querySelectorAll(FOC)].filter(x=>x.offsetParent);if(!f.length)return;const first=f[0],last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+ if(e.key==='Escape'&&!pop.hidden){setPop(false);meb.focus()}});
+document.getElementById('skip').addEventListener('click',e=>{e.preventDefault();app.focus()});
 window.addEventListener('hashchange',()=>route());
 route();
 }

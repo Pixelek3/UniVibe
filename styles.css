@@ -446,3 +446,8 @@ body.touring .tourbtn{display:none}
 .cmpo td:not(:first-child){text-align:left}
 .cmpo .mini{display:grid;gap:8px}
 .cmpo .ph{border-radius:12px;overflow:hidden}
+/* dostępność */
+.skip{position:absolute;left:12px;top:-60px;z-index:90;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none;transition:top .15s}
+.skip:focus{top:12px}
+main:focus{outline:none}
+.nt-l{display:flex;gap:12px;align-items:center;flex:1;min-width:0;text-decoration:none;color:inherit}
