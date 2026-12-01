@@ -28,7 +28,8 @@ function header(){const ow=S.role==='owner';document.getElementById('skip').text
 const isDark=()=>{if(S.theme)return S.theme==='dark';const a=document.documentElement.dataset.theme;return a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 function applyTheme(){const r=document.documentElement;r.classList.toggle('dk',S.theme==='dark');r.classList.toggle('lt',S.theme==='light');if(S.theme)r.style.colorScheme=S.theme;themeUI()}
 new MutationObserver(()=>{const r=document.documentElement;if(S.theme&&(r.classList.contains('dk')!==(S.theme==='dark')||r.classList.contains('lt')!==(S.theme==='light')))applyTheme();else themeUI()}).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-theme']});
-function themeUI(){const b=document.getElementById('themeb'),d=isDark();b.innerHTML=ic(d?'sun':'moon',20);const t=d?L('Włącz tryb jasny','Switch to light mode'):L('Włącz tryb ciemny','Switch to dark mode');b.setAttribute('aria-label',t);b.title=t;mapTiles()}
+/* przełącznik trybu i języka są w stopce, która rysuje się od nowa z każdym widokiem: stąd sprawdzanie, czy przycisk istnieje, i obsługa kliknięć na całym dokumencie */
+function themeUI(){const b=document.getElementById('themeb'),d=isDark();if(b){b.innerHTML=`${ic(d?'sun':'moon',18)}<span>${d?L('Tryb jasny','Light mode'):L('Tryb ciemny','Dark mode')}</span>`;b.title=d?L('Włącz tryb jasny','Switch to light mode'):L('Włącz tryb ciemny','Switch to dark mode')}mapTiles()}
 function route(keep){const h=location.hash.slice(1)||'start';const m=h.match(/^([a-z]+)(?:-(\d+))?$/);const v=m&&V[m[1]]?m[1]:'start';const y=window.scrollY;
  document.documentElement.lang=S.lang;
  if(OWNV.includes(v)){S.role='owner';S.otab=v==='wlasciciel'?'oferty':v}else if(v!=='projekt'&&v!=='oferta')S.role='student';
@@ -114,11 +115,11 @@ document.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('.mew'))
 const goRole=r=>{setPop(false);location.hash=r==='owner'?'wlasciciel':'start'};
 document.querySelector('.top').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)goRole(b.dataset.r)});
 pop.addEventListener('change',e=>{if(e.target.id==='livecb')S.live=e.target.checked});
-document.getElementById('themeb').addEventListener('click',()=>{S.theme=isDark()?'light':'dark';store.set('uv-theme',S.theme);applyTheme();if(document.getElementById('vsvg'))drawChart()});
+document.addEventListener('click',e=>{if(!e.target.closest('#themeb'))return;S.theme=isDark()?'light':'dark';store.set('uv-theme',S.theme);applyTheme();if(document.getElementById('vsvg'))drawChart()});
 applyTheme();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeUI);
 document.getElementById('cityb').addEventListener('click',()=>{S.modal='city';cityModal();setTimeout(()=>{const q=document.getElementById('cq');if(q)q.focus()},30)});
-document.getElementById('lang').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;S.lang=b.dataset.l;store.set('uv-lang',S.lang);route(true)});
+document.addEventListener('click',e=>{const b=e.target.closest('#lang [data-l]');if(!b)return;S.lang=b.dataset.l;store.set('uv-lang',S.lang);route(true)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.modal){S.modal=null;S.cq='';document.getElementById('modalw').innerHTML=''}
  if(S.modal)return;
  if(S.cover){if(e.key==='Escape')ACT.tourx();if(S.cover==='intro'&&(e.key==='ArrowRight'||e.key==='Enter')){e.preventDefault();ACT.tourgo()}if(S.cover==='outro'&&e.key==='ArrowLeft')goTour(TOUR.length-1);return}
