@@ -34,5 +34,17 @@ styles.css        style
 app.js            logika, widoki, dane przykładowe
 data/uczelnie.js  wykaz uczelni
 tests/smoke.py    test wszystkich ekranów (Playwright)
+icons/            favicon, ikony aplikacji (iOS, Android/PWA), site.webmanifest
+share.png         obrazek do udostępniania linku (1200×630, źródło: brand/share-card.html)
+brand/logo/       logo: wersje SVG, koncepty i ich porównanie
 CLAUDE.md         kontekst projektu dla Claude Code
 ```
+
+## Logo
+Koncept „Dom z inicjałów”: odwrócone V (dach) nad literą U (ściany), czyli inicjały UniVibe ułożone w dom.
+Kolor #ff5b3a, na kafelku biały znak. Pliki w `brand/logo/`:
+
+- `univibe-symbol-color.svg` wzorzec (wypełnione kształty), `univibe-black.svg`, `univibe-white.svg`, `univibe-square.svg`
+- `univibe-app-icon.svg` ikona na pomarańczowym kafelku, `univibe-symbol-small.svg` grubsza wersja na małe rozmiary (favicon)
+
+Zaprojektowane metodą logo-design-skill (audyt SVG: wzorzec 100/100). Przed oficjalnym użyciem sprawdźcie znak w bazie Urzędu Patentowego RP.

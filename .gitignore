@@ -11,3 +11,6 @@ Thumbs.db
 # Python (test)
 __pycache__/
 *.pyc
+
+# Arkusz testowy logo-design-skill (zawiera cudze logotypy do porównania, nie publikować)
+brand/logo/preview.html

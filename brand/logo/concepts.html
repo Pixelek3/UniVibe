@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniVibe logo koncepty</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&display=swap">
+<style>
+:root{--o:#ff5b3a;--ink:#141217;--soft:#f4f4f5;--line:#e5e4e7}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;padding:32px}
+h1{font-size:30px;letter-spacing:-.03em;margin:0 0 4px}h2{font-size:22px;margin:0;letter-spacing:-.02em}
+.c{border:1px solid var(--line);border-radius:20px;padding:24px;margin-top:24px;display:grid;grid-template-columns:300px 1fr;gap:28px}
+.big{background:var(--soft);border-radius:16px;display:grid;place-items:center;aspect-ratio:1}.big svg{width:72%}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.t{width:96px;height:96px;border-radius:16px;display:grid;place-items:center;border:1px solid var(--line)}.t svg{width:70%}
+.dark{background:#0e0d10;border-color:#0e0d10}.or{background:var(--o);border-color:var(--o)}
+.app{width:96px;height:96px;border-radius:22%;background:var(--o);display:grid;place-items:center}.app svg{width:64%}
+.round{width:96px;height:96px;border-radius:50%;background:var(--o);display:grid;place-items:center}.round svg{width:58%}
+.sz{display:flex;gap:16px;align-items:end}.sz div{display:grid;justify-items:center;gap:4px;font-size:13px;color:#66646a}
+.lock{display:flex;align-items:center;gap:12px;font-weight:700;font-size:34px;letter-spacing:-.035em}.lock svg{width:48px;height:48px}
+.lock.inv{background:#0e0d10;color:#fff;padding:14px 18px;border-radius:14px}
+.mir svg{transform:scaleX(-1)}.blur svg{filter:blur(2.5px)}
+.idea{font-size:17px;margin:6px 0 0;max-width:60ch}.lab{font-size:13px;color:#66646a;margin-top:18px}
+.rec{display:inline-block;background:var(--o);color:var(--ink);font-weight:600;font-size:13px;padding:3px 10px;border-radius:99px;margin-left:8px;vertical-align:middle}
+</style>
+</head>
+<body>
+<h1>UniVibe: trzy koncepty logo</h1>
+<p style="color:#66646a">Metoda logo-design-skill: najpierw czarny kształt, potem kolor marki #ff5b3a; testy rozmiaru, odwrócenia i lustra.</p>
+<div id="out"></div>
+<script>
+{
+const C=[
+ ['a','A · Dom z inicjałów','monogram','Odwrócone V (dach) nad U (ściany): inicjały UniVibe składają się w dom.',true],
+ ['b','B · Ekipa pod dachem','symbol','Dach i trzy kropki w łuku: trzech współlokatorów pod jednym dachem układa się w uśmiech.',false],
+ ['c','C · Dogadany dom','symbol','Dom w kształcie dymka z U w środku: mieszkanie, które dogadujesz rozmową.',false]];
+const out=document.getElementById('out');
+const col=(svg,c,bg)=>svg.replaceAll('#fff','@BG@').replaceAll('#000',c).replaceAll('@BG@',bg||'#fff');
+(async()=>{for(const [k,name,type,idea,rec] of C){
+ const raw=(await (await fetch(`concept-${k}-v1.svg`)).text()).replace(/<title>.*?<\/title>/,'');
+ const O=col(raw,'#ff5b3a'),B=col(raw,'#141217'),W=col(raw,'#ffffff','#0e0d10'),WO=col(raw,'#ffffff','#ff5b3a'),D=col(raw,'#141217','#ff5b3a');
+ out.insertAdjacentHTML('beforeend',`<section class="c"><div class="big">${O}</div><div>
+ <h2>${name} <span style="font-weight:400;color:#66646a;font-size:16px">${type}</span>${rec?'<span class="rec">Rekomendacja</span>':''}</h2><p class="idea">${idea}</p>
+ <div class="lab">Kolor, czerń, odwrócone na czerni, białe na pomarańczu, ikona aplikacji, okrągły awatar</div>
+ <div class="row"><div class="t">${O}</div><div class="t">${B}</div><div class="t dark">${W}</div><div class="t or">${WO}</div><div class="app">${WO}</div><div class="round">${WO}</div></div>
+ <div class="lab">Prawdziwe rozmiary 64 / 32 / 16 px, lustro, rozmycie (test „zmrużonych oczu”)</div>
+ <div class="row sz"><div><span style="width:64px;height:64px;display:block">${O}</span>64</div><div><span style="width:32px;height:32px;display:block">${O}</span>32</div><div><span style="width:16px;height:16px;display:block">${O}</span>16</div><div class="t mir">${B}</div><div class="t blur">${B}</div></div>
+ <div class="lab">Logo z nazwą</div>
+ <div class="row"><div class="lock">${O}UniVibe</div><div class="lock inv">${WO.replace('<svg','<svg style="background:#ff5b3a;border-radius:12px;padding:6px"')}UniVibe</div></div>
+ </div></section>`)}})();
+}
+</script>
+</body>
+</html>

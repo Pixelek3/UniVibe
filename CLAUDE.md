@@ -37,6 +37,8 @@ Czysty HTML/CSS/JS, bez frameworka i bez kroku budowania. Otwórz `index.html` w
   promienie `--r-sm/md/lg`, bez fioletu; hover: przycisk 1 px w górę, karta z linkiem 2 px, zdjęcie zoom 1.03
 - `app.js`: cała logika w jednym bloku `{ ... }`
 - `data/uczelnie.js`: 358 uczelni w 98 miastach (`nazwa|miasto|typ`)
+- logo: `LOGO(tło, znak)` w `app.js` (nagłówek w `index.html`, stopka, okładka pokazu) to wersja na małe rozmiary;
+  wzorce w `brand/logo/`, favicon i ikony w `icons/`, podgląd linku `share.png`. Nie wracaj do starego domku
 - `data/miasta.js`: współrzędne tych 98 miast (`CITY_GEO`) do mapy ofert
 - mapa ofert: Leaflet 1.9.4 z cdnjs + kafelki OpenStreetMap (`realMap()`); w kodzie Leaflet to `window.L`,
   bo `L` to funkcja tłumaczeń. Kraków ma współrzędne dzielnic w `KRK`, inne miasta rozkładają oferty wokół centrum.
