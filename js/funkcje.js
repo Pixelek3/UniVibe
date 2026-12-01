@@ -32,7 +32,7 @@ const DROP_MS=20000,dropWait=new Set();
 const schedDrop=id=>{if(S.drops[id]||dropWait.has(id))return;dropWait.add(id);setTimeout(()=>{dropWait.delete(id);if(!S.saved.has(id)||S.drops[id])return;
  if(!S.live||S.tour>=0||S.cover||S.modal||document.hidden){schedDrop(id);return}const o=findO(id);if(!o||o.id>=9100)return;
  const by=o.czynsz>=1000?100:50;S.drops[id]={by};o.czynsz-=by;o._drop=by;saveState();
- showNote({a:['ic','coins'],t:L(`Cena w dół o ${by} zł: ${o.t[0]}`,`Price down ${by} zł: ${o.t[1]}`),h:'oferta-'+id});
+ showNote({a:['ic','coins'],t:[`Cena w dół o ${by} zł: ${o.t[0]}`,`Price down ${by} zł: ${o.t[1]}`],h:'oferta-'+id});
  if(['#oferta-'+id,'#zapisane','#porownaj','#oferty','#start'].includes(location.hash))route(true)},DROP_MS)};
 ACT.heart=b=>{const id=+b.dataset.v,on=!S.saved.has(id);on?S.saved.add(id):S.saved.delete(id);if(!on)S.cmp=S.cmp.filter(x=>x!==id);
  const o=findO(id),t=o?esc(lt(o.t)):'';document.querySelectorAll(`.heart[data-v="${id}"]`).forEach(h=>{h.classList.toggle('on',on);h.setAttribute('aria-pressed',on);h.setAttribute('aria-label',(on?L('Usuń z zapisanych','Remove from saved'):L('Zapisz ofertę','Save listing'))+': '+t)});
@@ -67,8 +67,29 @@ ACT.aprev=()=>{const d=S.draft;if(!draftOk(d))return;const o=draftOffer(d,0),mie
  <p class="mut" style="font-size:14px">${L('Po wysłaniu ogłoszenie czeka na weryfikację zdjęć i adresu (do 48 godzin).','After you submit, photos and address are checked (up to 48 hours).')}</p>
  <div class="row"><button class="btn" style="flex:1" data-act="fx">${L('Wróć do edycji','Back to editing')}</button><button class="btn pri" style="flex:1" data-act="apubgo">${d.edit?L('Zapisz zmiany','Save changes'):L('Wyślij do weryfikacji','Submit for verification')}</button></div>`)};
 ACT.apubgo=()=>{const f=document.querySelector('form[data-form="add"]');if(f)f.requestSubmit()};
+
+/* ================= centrum powiadomień (dzwonek w nagłówku) ================= */
+S.notes=[];
+const NOTES_MAX=30;
+const addNote=n=>{const t=Array.isArray(n.t)?n.t:[n.t,n.t];S.notes.unshift({a:n.a,t,h:n.h,chat:n.chat||null,ts:Date.now(),read:false});S.notes.length=Math.min(S.notes.length,NOTES_MAX);bellBadge();if(!bellp.hidden)bellRender();saveState()};
+const bellb=document.getElementById('bellb'),bellp=document.getElementById('bellp');
+const ago=ts=>{const m=Math.floor((Date.now()-ts)/60000);if(m<1)return L('przed chwilą','just now');if(m<60)return L(`${m} min temu`,`${m} min ago`);const h=Math.floor(m/60);if(h<24)return L(`${h} godz. temu`,`${h} h ago`);return new Date(ts).toLocaleDateString(S.lang==='en'?'en-GB':'pl-PL',{day:'numeric',month:'long'})};
+function bellBadge(){const n=S.notes.filter(x=>!x.read).length;bellb.innerHTML=ic('bell',20)+(n?`<span class="badge">${n>9?'9+':n}</span>`:'');const t=L('Powiadomienia','Notifications');bellb.setAttribute('aria-label',n?`${t}: ${n} ${L('nieprzeczytane','unread')}`:t);bellb.title=t}
+function bellRender(){const N=S.notes,un=N.some(x=>!x.read);
+ bellp.innerHTML=`<div class="nh"><b>${L('Powiadomienia','Notifications')}</b>${un?`<button type="button" class="chip" data-act="nread">${L('Oznacz jako przeczytane','Mark all as read')}</button>`:''}</div>
+ ${N.length?`<div class="nlist">${N.map((x,i)=>`<a class="ni ${x.read?'':'un'}" href="#${x.h}" data-note="${i}">${noteAv(x)}<div class="nb"><p>${esc(lt(x.t))}</p><small>${ago(x.ts)}${x.read?'':` · <span class="nnew">${L('nowe','new')}</span>`}</small></div></a>`).join('')}</div>
+ <button type="button" class="chip" data-act="nclear" style="justify-self:start">${L('Wyczyść listę','Clear list')}</button>`
+ :`<p class="mut" style="font-size:15px">${L('Nie masz jeszcze powiadomień. Pojawią się tu obniżki cen zapisanych ofert, nowe wiadomości i zaproszenia do ekipy.','No notifications yet. Price drops on saved listings, new messages and group invites will show up here.')}</p>`}`}
+const bellSet=o=>{if(o){setPop(false);bellRender();bellp.hidden=false;bellb.setAttribute('aria-expanded','true');const f=bellp.querySelector('a,button');if(f)f.focus()}else{bellp.hidden=true;bellb.setAttribute('aria-expanded','false');if(S.notes.some(x=>!x.read)&&bellp.dataset.seen){S.notes.forEach(x=>x.read=true);bellBadge();saveState()}delete bellp.dataset.seen}};
+bellb.addEventListener('click',e=>{e.stopPropagation();const open=bellp.hidden;bellSet(open);if(open)bellp.dataset.seen='1'});
+bellp.addEventListener('click',e=>{const a=e.target.closest('[data-note]');if(!a)return;const x=S.notes[+a.dataset.note];if(x){x.read=true;if(x.chat)S.chatWith=x.chat}bellSet(false);bellBadge();saveState()});
+document.addEventListener('click',e=>{if(!bellp.hidden&&!e.target.closest('#bellw'))bellSet(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bellp.hidden){bellSet(false);bellb.focus()}});
+meb.addEventListener('click',()=>{if(!bellp.hidden)bellSet(false)});
+ACT.nread=()=>{S.notes.forEach(x=>x.read=true);bellBadge();bellRender();saveState();const f=bellp.querySelector('a,button');if(f)f.focus()};
+ACT.nclear=()=>{S.notes=[];bellBadge();bellRender();saveState();bellb.focus();bellSet(false)};
 /* ================= zapamiętywanie postępu i reset konta ================= */
-const KEEP=['city','uni','verified','mail','quiz','q','premium','plan','cmp','calc','team','skip','short','chats','sent','signed','bills','camp','wait','feat','draft','drops'];
+const KEEP=['city','uni','verified','mail','quiz','q','premium','plan','cmp','calc','team','skip','short','chats','sent','signed','bills','camp','wait','feat','draft','drops','notes','ni'];
 let resetting=false;
 const saveState=()=>{if(resetting)return;try{const o={v:1,saved:[...S.saved],extra:EXTRA};KEEP.forEach(k=>o[k]=S[k]);localStorage.setItem('uv-state',JSON.stringify(o))}catch(e){}};
 (()=>{try{const o=JSON.parse(localStorage.getItem('uv-state')||'null');if(!o||o.v!==1)return;KEEP.forEach(k=>{if(k in o&&o[k]!==undefined)S[k]=o[k]});S.saved=new Set(o.saved||[]);(o.extra||[]).forEach(x=>EXTRA.push(x));if(!CITY[S.city])S.city='Kraków'}catch(e){}})();

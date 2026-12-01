@@ -487,3 +487,19 @@ main:focus{outline:none}
 .mpop b{font-size:15px}.mpop span{color:var(--mut)}.mpop .mpop-go{color:var(--brand-ink);font-weight:600}
 .mlistp{display:grid;gap:6px;padding:14px 16px;font-size:14px}
 .mlistp a{color:var(--ink)!important;text-decoration:none;font-weight:500}.mlistp a:hover{text-decoration:underline}
+/* centrum powiadomień */
+.bellb{position:relative}
+.bellb .badge,.savedb .badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--brand);color:#141217;font-size:12px;font-weight:700;display:grid;place-items:center;line-height:1}
+.notes{width:360px;max-height:min(70vh,560px);overflow-y:auto;gap:10px}
+.notes .nh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nlist{display:grid;gap:2px;margin:0 -6px}
+.ni{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:12px;text-decoration:none;color:inherit;transition:background-color .15s}
+.ni:hover{background:var(--soft)}
+.ni.un{background:var(--brand-soft)}
+.ni .av{width:32px;height:32px;font-size:13px}
+.ni .nb{flex:1;min-width:0}
+.ni p{font-size:15px;line-height:1.35}
+.ni small{color:var(--mut);font-size:13px}
+.ni .nnew{color:var(--brand-ink);font-weight:600}
+@media(max-width:600px){.notes{position:fixed;left:12px;right:12px;top:64px;width:auto}}
+@media(max-width:440px){.top-in{gap:6px}.top-in .icb{width:36px;height:36px}.lang button{min-width:30px;padding:0 6px 1px}.cbtn{padding:0 8px 1px;gap:4px}}

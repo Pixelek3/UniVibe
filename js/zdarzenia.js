@@ -30,11 +30,15 @@ const NOTI={student:[
  ()=>({a:['ic','shield'],t:L('Weryfikacja zakończona: Jasny pokój przy Wiśle','Verification complete: Bright room by the Vistula'),h:'wlasciciel'}),
  ()=>({a:['OK',270],t:L('Ola K. pyta o oglądanie mieszkania na Masarskiej','Ola K. asked about viewing the Masarska flat'),h:'kandydaci'}),
  ()=>({a:['ic','coins'],t:L('Wyróżnienie działa: 218 wyświetleń dziś','Featuring works: 218 views today'),h:'wlasciciel'})]};
-const NI={student:0,owner:0};
-function notify(){if(!S.live||S.tour>=0||S.cover||S.modal||document.hidden)return;const L0=NOTI[S.role];while(NI[S.role]<L0.length){const n=L0[NI[S.role]++]();if(n){showNote(n);return}}}
-function showNote(n){const w=document.getElementById('ntw');w.querySelectorAll('.nt').forEach(x=>x.remove());const av=n.a[0]==='ic'?`<div class="av" style="background:var(--brand)">${ic(n.a[1],18)}</div>`:`<div class="av" style="background:hsl(${n.a[1]} 45% 42%)">${n.a[0]}</div>`;
+/* S.ni: ile powiadomień z serii już było (zapamiętywane, żeby po odświeżeniu się nie powtarzały).
+   Każde powiadomienie powstaje w obu językach, bo trafia też do historii w dzwonku. */
+S.ni={student:0,owner:0};
+const bothLang=f=>{const l=S.lang;S.lang='pl';const a=f();S.lang='en';const b=f();S.lang=l;return a&&b?{...a,t:[a.t,b.t]}:null};
+function notify(){if(!S.live||S.tour>=0||S.cover||S.modal||document.hidden)return;const L0=NOTI[S.role];while(S.ni[S.role]<L0.length){const n=bothLang(L0[S.ni[S.role]++]);if(n){showNote(n);return}}}
+const noteAv=n=>n.a[0]==='ic'?`<div class="av" style="background:var(--brand)">${ic(n.a[1],18)}</div>`:`<div class="av" style="background:hsl(${n.a[1]} 45% 42%)">${n.a[0]}</div>`;
+function showNote(n){addNote(n);const w=document.getElementById('ntw');w.querySelectorAll('.nt').forEach(x=>x.remove());const av=noteAv(n);
  /* powiadomienie: link i osobny przycisk zamknięcia (przycisk w linku to niepoprawny HTML) */
- const a=document.createElement('div');a.className='nt';a.setAttribute('role','status');a.innerHTML=`<a class="nt-l" href="#${n.h}">${av}<div style="flex:1"><small>UniVibe · ${L('teraz','now')}</small><p>${esc(n.t)}</p></div></a><button class="chip" type="button" aria-label="${L('Zamknij powiadomienie','Close notification')}">✕</button>`;
+ const a=document.createElement('div');a.className='nt';a.setAttribute('role','status');a.innerHTML=`<a class="nt-l" href="#${n.h}">${av}<div style="flex:1"><small>UniVibe · ${L('teraz','now')}</small><p>${esc(lt(n.t))}</p></div></a><button class="chip" type="button" aria-label="${L('Zamknij powiadomienie','Close notification')}">✕</button>`;
  const close=()=>{a.classList.add('out');setTimeout(()=>a.remove(),RM.matches?0:300)};
  a.querySelector('button').addEventListener('click',close);
  a.querySelector('a').addEventListener('click',()=>{if(n.chat){S.chatWith=n.chat}close()});

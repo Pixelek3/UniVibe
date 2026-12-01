@@ -64,6 +64,16 @@ with sync_playwright() as p:
     if page.locator('#res .oc').count() != 1:
         problems.append('wyszukiwarka „wisle” nie znalazła jednej oferty')
     page.fill('#fq', '')
+    # centrum powiadomień: nowe powiadomienie trafia do listy, licznik znika po przeczytaniu
+    page.evaluate("showNote({a:['ic','coins'],t:['Test PL','Test EN'],h:'oferta-3'})")
+    if page.locator('#bellb .badge').count() != 1:
+        problems.append('dzwonek nie pokazuje licznika nowych powiadomień')
+    page.click('#bellb')
+    if page.locator('#bellp .ni').count() < 1:
+        problems.append('lista powiadomień jest pusta')
+    page.keyboard.press('Escape')
+    if page.locator('#bellb .badge').count() != 0:
+        problems.append('licznik powiadomień nie znika po przeczytaniu')
     page.click('#meb')
     page.click('#pop [data-act=resetacc]')
     with page.expect_navigation():
