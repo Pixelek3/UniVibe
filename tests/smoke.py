@@ -53,6 +53,17 @@ with sync_playwright() as p:
     page.wait_for_timeout(200)
     if page.locator('.cmpo thead th').count() != 2:
         problems.append('porównanie nie pokazuje zapisanej oferty')
+    # serduszko na karcie i licznik w nagłówku, wyszukiwarka
+    page.goto(URL + '#oferty')
+    page.wait_for_timeout(300)
+    page.click('#res .ocw:nth-child(2) .heart')
+    if page.locator('#savedb .badge').inner_text() != '2':
+        problems.append('serduszko nie zwiększyło licznika zapisanych')
+    page.fill('#fq', 'wisle')
+    page.wait_for_timeout(200)
+    if page.locator('#res .oc').count() != 1:
+        problems.append('wyszukiwarka „wisle” nie znalazła jednej oferty')
+    page.fill('#fq', '')
     page.click('#meb')
     page.click('#pop [data-act=resetacc]')
     with page.expect_navigation():

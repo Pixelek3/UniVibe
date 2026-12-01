@@ -21,9 +21,11 @@ const TT={'pokój':[['Jasny pokój blisko uczelni','Bright room near campus'],['
 const OPIS=[['Mieszkanie po remoncie, współlokatorzy to studenci. Wszystkie opłaty podane z góry.','Renovated flat shared with students. All fees listed up front.'],['Blisko komunikacji miejskiej, sklep pod domem. Umowa na rok akademicki.','Close to public transport, shop downstairs. Contract for the academic year.'],['Spokojny budynek, szybki internet, pralka w mieszkaniu.','Quiet building, fast internet, washing machine in the flat.']];
 const hash=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
 const CACHE={};
+/* obniżki cen zapisanych ofert (S.drops) nakładane raz na obiekt oferty */
+const applyDrops=a=>{a.forEach(o=>{const d=S.drops&&S.drops[o.id];if(d&&!o._drop){o.czynsz-=d.by;o._drop=d.by}});return a};
 function offersFor(c){
- if(c==='Kraków')return K.concat(EXTRA.filter(o=>o.c===c));
- if(CACHE[c])return CACHE[c].concat(EXTRA.filter(o=>o.c===c));
+ if(c==='Kraków')return applyDrops(K.concat(EXTRA.filter(o=>o.c===c)));
+ if(CACHE[c])return applyDrops(CACHE[c].concat(EXTRA.filter(o=>o.c===c)));
  let s=hash(c)%2147483646+1;const r=()=>(s=s*16807%2147483647)/2147483647;
  const f=PF[c]||.6,ds=DZ[c]||GEN.map(g=>g[0]),cu=CITY[c]||[];
  const n=Math.min(10,4+Math.ceil(cu.length/3)),out=[];
@@ -35,12 +37,12 @@ function offersFor(c){
   const uu=[...cu].map(u=>[u,(u.t==='p'?0:1)+r()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).slice(0,2).map(u=>[u.n,Math.round(5+r()*25)]);
   const w=OWN[Math.floor(r()*OWN.length)];
   out.push({id:100000+hash(c)%9000*10+i,c,t:tt,d:ds[i%ds.length],ul:'',typ,m2:typ==='całe mieszkanie'?(osob===3?60:42):typ==='pokój dwuosobowy'?17:11+Math.round(r()*5),osob,wsp:typ==='całe mieszkanie'?0:2,
-   czynsz:r50(base*f),media:r50((150+r()*80)*Math.max(f,.8))||150,net:30+Math.round(r()*2)*10,admin:0,kaucja:r50(base*f),wer:i%6!==4,werW:true,od:[1,10],u:uu,hue:Math.floor(r()*360),feat:i%4===1,wl:w+' '+String.fromCharCode(65+Math.floor(r()*20))+'.',opis:OPIS[i%3]});
+   czynsz:r50(base*f),media:r50((150+r()*80)*Math.max(f,.8))||150,net:30+Math.round(r()*2)*10,admin:0,kaucja:r50(base*f),wer:i%6!==4,werW:true,od:i%3===0?[15,9]:[1,10],u:uu,hue:Math.floor(r()*360),feat:i%4===1,wl:w+' '+String.fromCharCode(65+Math.floor(r()*20))+'.',opis:OPIS[i%3]});
  }
- CACHE[c]=out;return out.concat(EXTRA.filter(o=>o.c===c));
+ CACHE[c]=out;return applyDrops(out.concat(EXTRA.filter(o=>o.c===c)));
 }
 const EXTRA=[];
-const allOffers=()=>K.concat(EXTRA,...Object.values(CACHE));
+const allOffers=()=>applyDrops(K.concat(EXTRA,...Object.values(CACHE)));
 const findO=id=>{let o=allOffers().find(o=>o.id===id);if(!o&&id>=100000){CITIES.forEach(c=>offersFor(c));o=allOffers().find(o=>o.id===id)}return o};
 const total=o=>(o.osob>1&&o.typ==='całe mieszkanie')?Math.round((o.czynsz+o.media+o.net+o.admin)/o.osob):o.czynsz+o.media+o.net+o.admin;
 const typN=t=>({'pokój':L('pokój','room'),'pokój dwuosobowy':L('pokój dwuosobowy','double room'),'całe mieszkanie':L('całe mieszkanie','whole flat')})[t]||t;
@@ -56,7 +58,7 @@ const PH=[
  ['1502672260266-1c1ef2d93688','1560185007-5f0bb1866cab','1560184897-67f4a3f9a7fa','1560185127-6ed189bf02f4','1667959284037-97d4e06508d0','1631679706909-1844bbd07221','1781249144484-f5969c55e54e'],
  ['1663811397261-916af74a9363','1689043528099-2ba014dd7c64','1669103148197-539672dbdeff','1642497590397-7f4384a19966','1737233463795-34fccdfc67bb','1721522000055-795cf74e9856','1645500178047-873ba6551adf'],
  ['1787784543094-38d1ad52db3a','1778835548903-4c22d991bec6','1787837152807-615e4dd7f849','1650094983020-89c3dfa9ce0d','1585128833500-ec98262cb4f5']];
-const photo=(o,sc,main)=>{const p=PH[sc]||PH[0];const f='img/ph/'+p[hash((o.id||0)+'-'+sc+(main?'m':''))%p.length];return `<img class="rph" src="${f}-800.jpg" srcset="${f}-400.jpg 400w, ${f}-800.jpg 800w" sizes="(max-width:700px) 92vw, 40vw" alt="" loading="lazy" decoding="async" onerror="this.remove()">`};
+const photo=(o,sc,main)=>{if(o.photos&&o.photos.length)return `<img class="rph" src="${o.photos[(main?0:sc)%o.photos.length]}" alt="" decoding="async">`;const p=PH[sc]||PH[0];const f='img/ph/'+p[hash((o.id||0)+'-'+sc+(main?'m':''))%p.length];return `<img class="rph" src="${f}-800.jpg" srcset="${f}-400.jpg 400w, ${f}-800.jpg 800w" sizes="(max-width:700px) 92vw, 40vw" alt="" loading="lazy" decoding="async" onerror="this.remove()">`};
 const SC_TYPE={'pokój':[0,3],'pokój dwuosobowy':[3,0],'całe mieszkanie':[1,2]};
 const room=(o,sc)=>{const h=o.hue,id=o.id||0,main=sc===undefined;if(main){const p=SC_TYPE[o.typ]||[0,3];sc=p[id%2]}
  const wall=`hsl(${h} 46% 89%)`,wall2=`hsl(${h} 38% 83%)`,fl=`hsl(${(h+25)%360} 32% 60%)`,fl2=`hsl(${(h+25)%360} 30% 52%)`,acc=`hsl(${(h+180)%360} 38% 45%)`,acc2=`hsl(${(h+180)%360} 38% 36%)`,wood='hsl(28 38% 42%)',wood2='hsl(28 38% 34%)',wh=`hsl(${h} 25% 97%)`;
@@ -89,7 +91,8 @@ const room=(o,sc)=>{const h=o.hue,id=o.id||0,main=sc===undefined;if(main){const 
   <rect x="198" y="96" width="30" height="34" rx="8" fill="${acc}"/><rect x="194" y="124" width="38" height="8" rx="4" fill="${acc2}"/><rect x="211" y="132" width="4" height="10" fill="hsl(220 10% 30%)"/><path d="M200 144h26" stroke="hsl(220 10% 30%)" stroke-width="3" stroke-linecap="round"/>`;
  return `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${base}${s}</svg>${photo(o,main?(o.typ==='całe mieszkanie'?1:0):sc,main)}`};
 const perP=o=>o.typ==='całe mieszkanie'&&o.osob>1;
-const card=o=>{const mm=myMin(o);return `<a class="oc" href="#oferta-${o.id}"><div class="ph">${room(o)}${o.wer&&o.werW?`<span class="tag">${ic('check',14)} ${L('Zweryfikowane','Verified')}</span>`:''}${o.feat||S.feat[o.id]?`<span class="tag feat">${L('Wyróżnione','Featured')}</span>`:''}</div>
- <div class="oc-b"><div class="price"><b>${zl(total(o))}</b><span class="mut">/ ${L('mies.','month')}${perP(o)?L(' za osobę',' per person'):''} ${L('z opłatami','incl. bills')}</span></div>
- <h3>${esc(lt(o.t))}</h3><div class="meta"><span>${dzName(o.d)}</span><span>${typN(o.typ)}, ${o.m2} m²</span><span>${mm!==null?`${us(S.uni)} ${mm} min`:`${us(o.u[0][0])} ${o.u[0][1]} min`}</span></div></div></a>`};
+const card=o=>{const mm=myMin(o);return `<div class="ocw"><a class="oc" href="#oferta-${o.id}"><div class="ph">${room(o)}${o.wer&&o.werW?`<span class="tag">${ic('check',14)} ${L('Zweryfikowane','Verified')}</span>`:''}${o.feat||S.feat[o.id]?`<span class="tag feat">${L('Wyróżnione','Featured')}</span>`:''}</div>
+ <div class="oc-b"><div class="price"><b>${zl(total(o))}</b><span class="mut">/ ${L('mies.','month')}${perP(o)?L(' za osobę',' per person'):''} ${L('z opłatami','incl. bills')}</span></div>${o._drop?`<span class="tag ok" style="justify-self:start">${L('Cena w dół o','Price down')} ${zl(o._drop)}</span>`:''}
+ <h3>${esc(lt(o.t))}</h3><div class="meta"><span>${dzName(o.d)}</span><span>${typN(o.typ)}, ${o.m2} m²</span><span>${mm!==null?`${us(S.uni)} ${mm} min`:`${us(o.u[0][0])} ${o.u[0][1]} min`}</span></div></div></a>${heartBtn(o)}</div>`};
+const heartBtn=o=>{const on=S.saved.has(o.id);return `<button class="heart ${on?'on':''}" type="button" data-act="heart" data-v="${o.id}" aria-pressed="${on}" aria-label="${on?L('Usuń z zapisanych','Remove from saved'):L('Zapisz ofertę','Save listing')}: ${esc(lt(o.t))}">${ic('heart',20)}</button>`};
 

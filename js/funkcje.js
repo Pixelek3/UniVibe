@@ -24,8 +24,51 @@ const calcHTML=o=>{if(o.typ!=='całe mieszkanie'||o.osob<2)return '';const n=Mat
 ACT.cmp=b=>{const id=+b.dataset.v;if(S.cmp.includes(id))S.cmp=S.cmp.filter(x=>x!==id);else{if(S.cmp.length>=3){toast(L('Porównasz najwyżej 3 oferty naraz','You can compare up to 3 listings'));return}S.cmp.push(id);toast(L('Dodano do porównania','Added to comparison'))}route(true)};
 ACT.unsave=b=>{const id=+b.dataset.v;S.saved.delete(id);S.cmp=S.cmp.filter(x=>x!==id);route(true)};
 ACT.calcn=b=>{S.calc[+b.dataset.v]=+b.dataset.n;route(true)};
+
+/* ================= serduszko, obniżki cen, mapa z grupami, ogłoszenia właściciela ================= */
+S.drops={};
+const savedBadge=()=>{const b=document.getElementById('savedb');if(!b)return;const n=S.saved.size;b.hidden=S.role==='owner';b.innerHTML=ic('heart',20)+(n?`<span class="badge">${n}</span>`:'');b.setAttribute('aria-label',L('Zapisane oferty','Saved listings')+': '+n);b.title=L('Zapisane oferty','Saved listings');b.classList.toggle('on',n>0)};
+const DROP_MS=20000,dropWait=new Set();
+const schedDrop=id=>{if(S.drops[id]||dropWait.has(id))return;dropWait.add(id);setTimeout(()=>{dropWait.delete(id);if(!S.saved.has(id)||S.drops[id])return;
+ if(!S.live||S.tour>=0||S.cover||S.modal||document.hidden){schedDrop(id);return}const o=findO(id);if(!o||o.id>=9100)return;
+ const by=o.czynsz>=1000?100:50;S.drops[id]={by};o.czynsz-=by;o._drop=by;saveState();
+ showNote({a:['ic','coins'],t:L(`Cena w dół o ${by} zł: ${o.t[0]}`,`Price down ${by} zł: ${o.t[1]}`),h:'oferta-'+id});
+ if(['#oferta-'+id,'#zapisane','#porownaj','#oferty','#start'].includes(location.hash))route(true)},DROP_MS)};
+ACT.heart=b=>{const id=+b.dataset.v,on=!S.saved.has(id);on?S.saved.add(id):S.saved.delete(id);if(!on)S.cmp=S.cmp.filter(x=>x!==id);
+ const o=findO(id),t=o?esc(lt(o.t)):'';document.querySelectorAll(`.heart[data-v="${id}"]`).forEach(h=>{h.classList.toggle('on',on);h.setAttribute('aria-pressed',on);h.setAttribute('aria-label',(on?L('Usuń z zapisanych','Remove from saved'):L('Zapisz ofertę','Save listing'))+': '+t)});
+ toast(on?L('Dodano do zapisanych','Saved'):L('Usunięto z zapisanych','Removed from saved'));if(on)schedDrop(id);savedBadge();saveState();if(location.hash==='#zapisane')route(true)};
+{const save0=ACT.save;ACT.save=b=>{save0(b);const id=+b.dataset.v;if(S.saved.has(id))schedDrop(id);savedBadge()}}
+/* mapa: pinezki bliżej niż 46 px łączą się w grupę; klik w pinezkę pokazuje małą kartę oferty */
+const popHTML=o=>`<a class="mpop" href="#oferta-${o.id}"><div class="ph">${room(o)}</div><b>${esc(lt(o.t))}</b><span>${zl(total(o))} ${L('z opłatami','incl. bills')} · ${dzName(o.d)}</span><span class="mpop-go">${L('Zobacz ofertę','View listing')} →</span></a>`;
+function drawPins(){const LF=window.L,m=MAP.m;if(!m||!MAP.pts)return;MAP.layer.clearLayers();const groups=[];
+ MAP.pts.forEach(p=>{const px=m.latLngToLayerPoint(p.ll);const g=groups.find(g=>g.px.distanceTo(px)<46);if(g)g.items.push(p);else groups.push({px,items:[p]})});
+ groups.forEach(g=>{if(g.items.length===1){const {o,ll}=g.items[0];
+   LF.marker(ll,{icon:LF.divIcon({className:'lpin',html:`<span class="pin ${o.wer&&o.werW?'ok':''}">${zl(total(o))}</span>`,iconSize:[0,0]}),title:lt(o.t)+', '+zl(total(o)),alt:lt(o.t),keyboard:true,riseOnHover:true}).bindPopup(popHTML(o),{maxWidth:280,minWidth:240,className:'upop'}).addTo(MAP.layer);return}
+  const b=LF.latLngBounds(g.items.map(x=>x.ll)),n=g.items.length,min=Math.min(...g.items.map(x=>total(x.o)));
+  const lab=`${n} ${S.lang==='en'?'listings':pl3(n,'oferta','oferty','ofert')} · ${L('od','from')} ${zl(min)}`;
+  const mk=LF.marker(b.getCenter(),{icon:LF.divIcon({className:'lpin',html:`<span class="pin grp">${lab}</span>`,iconSize:[0,0]}),title:lab,keyboard:true,riseOnHover:true,zIndexOffset:500}).addTo(MAP.layer);
+  mk.on('click',()=>{if(m.getZoom()>=15){mk.bindPopup(`<div class="mlistp"><b>${lab}</b>${g.items.map(x=>`<a href="#oferta-${x.o.id}">${esc(lt(x.o.t))} · ${zl(total(x.o))}</a>`).join('')}</div>`,{className:'upop'}).openPopup();return}
+   const z=m.getZoom();m.fitBounds(b,{padding:[70,70],maxZoom:16});if(m.getZoom()===z)m.setView(b.getCenter(),Math.min(z+2,16))})})}
+/* ogłoszenia właściciela: wspólny obiekt oferty z formularza (wysyłka i podgląd), edycja, usuwanie, zdjęcia */
+const draftOffer=(d,id)=>({id,c:d.c,t:[d.t,d.t],d:(DZ[d.c]||GEN.map(g=>g[0]))[0],ul:'',typ:d.typ,m2:d.typ==='całe mieszkanie'?55:14,osob:d.typ==='całe mieszkanie'?3:d.typ==='pokój dwuosobowy'?2:1,wsp:d.typ==='całe mieszkanie'?0:2,czynsz:num(d.czynsz),media:num(d.media),net:num(d.net),admin:num(d.admin)||0,kaucja:num(d.kaucja),wer:false,werW:true,od:[1,10],u:(CITY[d.c]||[]).slice(0,2).map((u,i)=>[u.n,12+i*8]),hue:id*37%360,wl:'Marek W.',opis:[d.opis||'Opis w przygotowaniu.',d.opis||'Description coming soon.'],photos:(d.photos||[]).slice(0,4),src:{t:d.t,c:d.c,typ:d.typ,czynsz:d.czynsz,media:d.media,net:d.net,admin:d.admin,kaucja:d.kaucja,opis:d.opis}});
+ACT.oedit=b=>{const o=EXTRA.find(x=>x.id===+b.dataset.v);if(!o)return;S.draft={...newDraft(),...(o.src||{t:o.t[0],c:o.c,typ:o.typ,czynsz:String(o.czynsz),media:String(o.media),net:String(o.net),admin:String(o.admin),kaucja:String(o.kaucja),opis:o.opis[0]}),photos:(o.photos||[]).slice(),edit:o.id};location.hash='dodaj'};
+ACT.ocancel=()=>{S.draft=newDraft();location.hash='wlasciciel'};
+ACT.odel=b=>{const o=EXTRA.find(x=>x.id===+b.dataset.v);if(!o)return;modal(`<h2>${L('Usunąć ogłoszenie?','Delete this listing?')}</h2><p>„${esc(o.t[0])}” ${L('zniknie z listy ofert i z zapisanych u studentów. Tego nie da się cofnąć.','will disappear from listings and from students’ saved lists. This can’t be undone.')}</p><div class="row"><button class="btn" style="flex:1" data-act="fx">${L('Anuluj','Cancel')}</button><button class="btn pri" style="flex:1" data-act="odelgo" data-v="${o.id}">${L('Usuń ogłoszenie','Delete listing')}</button></div>`)};
+ACT.odelgo=b=>{const id=+b.dataset.v,i=EXTRA.findIndex(x=>x.id===id);if(i>=0)EXTRA.splice(i,1);S.saved.delete(id);S.cmp=S.cmp.filter(x=>x!==id);S.short=S.short.filter(x=>x.id!==id);if(S.draft.edit===id)S.draft=newDraft();S.modal=null;document.getElementById('modalw').innerHTML='';toast(L('Ogłoszenie usunięte','Listing deleted'));route(true)};
+ACT.phdel=b=>{S.draft.photos.splice(+b.dataset.v,1);route(true)};
+const shrink=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=Math.min(960,im.width),H=Math.round(im.height*W/im.width);const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);ok(c.toDataURL('image/jpeg',.75))};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(f)});
+app.addEventListener('change',async e=>{const inp=e.target.closest('[data-photos]');if(!inp)return;const d=S.draft;d.photos=d.photos||[];
+ const files=[...inp.files].filter(f=>f.type.startsWith('image/')).slice(0,4-d.photos.length);if(!files.length){toast(L('Wybierz pliki ze zdjęciami','Choose image files'));return}
+ try{for(const f of files)d.photos.push(await shrink(f))}catch(err){toast(L('Nie udało się wczytać zdjęcia','Couldn’t read that photo'))}route(true)});
+ACT.aprev=()=>{const d=S.draft;if(!draftOk(d))return;const o=draftOffer(d,0),mies=o.czynsz+o.media+o.net+o.admin;
+ modal(`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>${L('Tak zobaczą to studenci','What students will see')}</h2><button class="chip" data-act="fx" aria-label="${L('Zamknij','Close')}">✕</button></div>
+ <div class="pvw" inert>${card(o)}</div>
+ <table class="costs"><tbody><tr><td>${L('Co miesiąc','Monthly')}</td><td>${zl(mies)}</td></tr><tr><td>${L('Kaucja','Deposit')}</td><td>${zl(o.kaucja)}</td></tr><tr class="sum"><td>${L('Pierwsza wpłata przy umowie','First payment at signing')}</td><td>${zl(mies+o.kaucja)}</td></tr></tbody></table>
+ <p class="mut" style="font-size:14px">${L('Po wysłaniu ogłoszenie czeka na weryfikację zdjęć i adresu (do 48 godzin).','After you submit, photos and address are checked (up to 48 hours).')}</p>
+ <div class="row"><button class="btn" style="flex:1" data-act="fx">${L('Wróć do edycji','Back to editing')}</button><button class="btn pri" style="flex:1" data-act="apubgo">${d.edit?L('Zapisz zmiany','Save changes'):L('Wyślij do weryfikacji','Submit for verification')}</button></div>`)};
+ACT.apubgo=()=>{const f=document.querySelector('form[data-form="add"]');if(f)f.requestSubmit()};
 /* ================= zapamiętywanie postępu i reset konta ================= */
-const KEEP=['city','uni','verified','mail','quiz','q','premium','plan','cmp','calc','team','skip','short','chats','sent','signed','bills','camp','wait','feat','draft'];
+const KEEP=['city','uni','verified','mail','quiz','q','premium','plan','cmp','calc','team','skip','short','chats','sent','signed','bills','camp','wait','feat','draft','drops'];
 let resetting=false;
 const saveState=()=>{if(resetting)return;try{const o={v:1,saved:[...S.saved],extra:EXTRA};KEEP.forEach(k=>o[k]=S[k]);localStorage.setItem('uv-state',JSON.stringify(o))}catch(e){}};
 (()=>{try{const o=JSON.parse(localStorage.getItem('uv-state')||'null');if(!o||o.v!==1)return;KEEP.forEach(k=>{if(k in o&&o[k]!==undefined)S[k]=o[k]});S.saved=new Set(o.saved||[]);(o.extra||[]).forEach(x=>EXTRA.push(x));if(!CITY[S.city])S.city='Kraków'}catch(e){}})();

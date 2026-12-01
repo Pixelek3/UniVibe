@@ -43,6 +43,11 @@ Czysty HTML/CSS/JS, bez frameworka i bez kroku budowania. Otwórz `index.html` w
   Leaflet to `window.L` (bo `L` to funkcja tłumaczeń), ładowany dopiero przy widoku „Mapa” (`loadLeaflet()`)
 - stan użytkownika zapamiętywany w localStorage (`uv-state`, `saveState()` po każdym `route()`), „Zresetuj konto” go czyści;
   nowe pole stanu, które ma przetrwać odświeżenie, dopisz do `KEEP` w `js/funkcje.js`
+- karty ofert: `card()` w `js/oferty.js` zwraca `.ocw` z linkiem i osobnym przyciskiem serduszka (przycisk w linku to błąd HTML)
+- obniżki cen: `S.drops` nakładane przez `applyDrops()`; po zapisaniu oferty `schedDrop()` po 20 s obniża czynsz i wysyła powiadomienie
+- mapa: `drawPins()` łączy pinezki bliżej niż 46 px w grupy; wywołuj ją dopiero po ustawieniu widoku mapy
+- ogłoszenia właściciela (`EXTRA`, id od 9100): edycja i usuwanie, do 4 zdjęć pomniejszanych w przeglądarce do 960 px (JPEG w localStorage),
+  `draftOffer()` buduje ofertę z formularza (wysyłka i podgląd)
 - `vendor/` (Figtree, Leaflet) i `img/ph/` (zdjęcia 400/800 px): wszystko lokalnie, żeby działało bez internetu
 - `data/uczelnie.js`: 358 uczelni w 98 miastach (`nazwa|miasto|typ`)
 - logo: `LOGO(tło, znak)` w `js/ludzie.js` (nagłówek w `index.html`, stopka, okładka pokazu) to wersja na małe rozmiary;

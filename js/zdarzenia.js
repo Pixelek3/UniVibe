@@ -1,12 +1,12 @@
 /* UniVibe · zdarzenia.js: Filtry, szkic ogłoszenia, liczniki, przesuwanie kart, powiadomienia, podświetlenie w pokazie, stopka.
    Zwykły skrypt (nie moduł); wszystkie pliki z js/ dzielą jeden zakres i ładują się w kolejności z index.html. */
 /* ================= nawigacja i zdarzenia ================= */
-const F0=()=>({max:4000,d:'*',typ:'*',wer:false,sort:'cena',view:S.f?S.f.view:'lista',near:0});
+const F0=()=>({max:4000,d:'*',typ:'*',wer:false,sort:'cena',view:S.f?S.f.view:'lista',near:0,q:'',od:0});
 S.f=F0();
 const num=v=>{const t=String(v??'').replace(/zł/gi,'').replace(/[\s\u00a0]/g,'').replace(',','.');return t===''||!/^\d+(\.\d+)?$/.test(t)?NaN:Math.round(+t)};
 const draftOk=d=>!!String(d.t).trim()&&num(d.czynsz)>0&&['media','net','kaucja'].every(k=>num(d[k])>=0)&&(String(d.admin).trim()===''||num(d.admin)>=0);
 const draftSum=d=>['czynsz','media','net','admin'].reduce((s,k)=>s+(num(d[k])||0),0);
-const newDraft=()=>({t:'',c:S.city,typ:'pokój',czynsz:'',media:'',net:'',admin:'0',kaucja:'',opis:''});S.draft=newDraft();
+const newDraft=()=>({t:'',c:S.city,typ:'pokój',czynsz:'',media:'',net:'',admin:'0',kaucja:'',opis:'',photos:[]});S.draft=newDraft();
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 function counters(){if(RM.matches)return;document.querySelectorAll('[data-count]').forEach(el=>{const t=+el.dataset.count,dec=+(el.dataset.dec||0),suf=el.dataset.suf||'',pre=el.dataset.pre||'';const t0=performance.now();
  const fmt=v=>dec?v.toFixed(dec).replace('.',S.lang==='en'?'.':','):Math.round(v).toLocaleString(S.lang==='en'?'en-US':'pl-PL');
@@ -24,8 +24,7 @@ const NOTI={student:[
  ()=>{const o=offersFor(S.city).filter(o=>o.wer&&o.werW).sort((a,b)=>total(a)-total(b))[0];return o&&{a:['ic','shield'],t:L(`Nowa zweryfikowana oferta: ${o.t[0]}, ${zl(total(o))} z opłatami`,`New verified listing: ${o.t[1]}, ${zl(total(o))} incl. bills`),h:'oferta-'+o.id}},
  ()=>({a:['MW',150],t:L('Marek W. odpisał: „Zapraszam w sobotę o 12:00”','Marek W. replied: “Come over on Saturday at 12:00”'),h:'czat',chat:'o3'}),
  ()=>({a:['Z',190],t:L('Zuza zaprasza Cię do swojej ekipy','Zuza invited you to her group'),h:'ekipa'}),
- ()=>S.verified<3?{a:['ic','shield'],t:L('Dokończ weryfikację, a właściciele odpiszą Ci szybciej','Finish verification to get faster replies from owners'),h:'weryfikacja'}:null,
- ()=>({a:['ic','coins'],t:L('Cena w dół o 100 zł: Pokój w kamienicy, Podgórze','Price down 100 zł: Room in a townhouse, Podgórze'),h:'oferta-6'})],
+ ()=>S.verified<3?{a:['ic','shield'],t:L('Dokończ weryfikację, a właściciele odpiszą Ci szybciej','Finish verification to get faster replies from owners'),h:'weryfikacja'}:null,],
  owner:[
  ()=>({a:['Z',190],t:L('Nowa ekipa zainteresowana: Ekipa Zuzy, 84% zgodności','New interested group: Zuza\'s group, 84% match'),h:'kandydaci'}),
  ()=>({a:['ic','shield'],t:L('Weryfikacja zakończona: Jasny pokój przy Wiśle','Verification complete: Bright room by the Vistula'),h:'wlasciciel'}),
