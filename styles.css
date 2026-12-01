@@ -24,26 +24,26 @@ p{margin:0}
 .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;text-decoration:none;letter-spacing:-.03em;flex:none}
 .logo svg{width:30px;height:30px}
 .nav{display:flex;gap:2px;flex:1}
-.nav a{text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:600;color:var(--mut);white-space:nowrap}
+.nav a{text-decoration:none;padding:7px 12px 9px;border-radius:10px;font-weight:600;color:var(--mut);white-space:nowrap}
 .nav a:hover{background:var(--soft);color:var(--ink)}
 .nav a.on{background:var(--brand-soft);color:var(--brand-ink)}
-.cbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:0 10px;font-weight:700;cursor:pointer;white-space:nowrap;max-width:170px}
+.cbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;padding:0 10px 2px;font-weight:700;cursor:pointer;white-space:nowrap;max-width:170px}
 .cbtn span{overflow:hidden;text-overflow:ellipsis}
 .lang{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:2px;flex:none}
-.lang button{border:0;background:none;min-height:34px;min-width:36px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;color:var(--mut)}
+.lang button{border:0;background:none;min-height:34px;padding:0 6px 2px;min-width:36px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;color:var(--mut)}
 .lang button.on{background:var(--ink);color:var(--bg)}
 .meb{display:flex;align-items:center;gap:10px;font-weight:600;flex:none}
 .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;flex:none}
 .tabs{display:none}
 main{max-width:1240px;margin:0 auto;padding:28px max(16px,3vw) 96px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px 2px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;text-decoration:none}
 .btn:hover{border-color:var(--mut)}
 .btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
 .btn.pri:hover{filter:brightness(1.05)}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 .btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:2px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
-.tag{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:2px 9px 4px;border-radius:99px;background:var(--soft);white-space:nowrap}
 .tag.ok{background:var(--ok-soft);color:var(--ok)}
 .tag.warn{background:var(--warn-soft);color:var(--warn)}
 .tag.br{background:var(--brand-soft);color:var(--brand-ink)}
@@ -86,7 +86,7 @@ main{max-width:1240px;margin:0 auto;padding:28px max(16px,3vw) 96px}
 /* lists, filters */
 .lhead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--soft);flex-wrap:wrap}
-.seg button{border:0;background:none;min-height:38px;padding:0 14px;border-radius:9px;font-weight:700;cursor:pointer;color:var(--mut)}
+.seg button{border:0;background:none;min-height:38px;padding:0 14px 2px;border-radius:9px;font-weight:700;cursor:pointer;color:var(--mut)}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0 / .12)}
 .lay{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;align-items:start}
 .filters{position:sticky;top:84px;display:grid;gap:18px}
@@ -95,7 +95,7 @@ main{max-width:1240px;margin:0 auto;padding:28px max(16px,3vw) 96px}
 textarea.inp{padding:10px 12px;min-height:96px;resize:vertical}
 .f input[type=range]{width:100%;accent-color:var(--brand)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;min-height:36px;padding:0 12px;font-weight:600;font-size:14px;cursor:pointer}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;min-height:36px;padding:0 12px 2px;font-weight:600;font-size:14px;cursor:pointer}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sw{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
 .sw input{width:20px;height:20px;accent-color:var(--ok);flex:none}
@@ -227,7 +227,7 @@ textarea.inp{padding:10px 12px;min-height:96px;resize:vertical}
 /* tour */
 .tourbtn{position:fixed;right:20px;bottom:20px;z-index:45;box-shadow:0 8px 24px -10px rgb(0 0 0 / .45)}
 .toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:70;max-width:calc(100% - 32px)}
-@media(max-width:1240px){.nav a{padding:8px 8px}}
+@media(max-width:1240px){.nav a{padding:7px 8px 9px}}
 @media(max-width:1024px){
  .nav{display:none}.top-in{justify-content:space-between}.sp{flex:1}
  main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
@@ -254,6 +254,8 @@ textarea.inp{padding:10px 12px;min-height:96px;resize:vertical}
  .hbar{grid-template-columns:minmax(0,1fr) 3.5em}.hbar>div{grid-column:1/-1;grid-row:2}
 }
 @media(max-width:600px){.fgrid{grid-template-columns:minmax(0,1fr)}.plans{grid-template-columns:minmax(0,1fr)}.orow{grid-template-columns:minmax(0,1fr)}.cmp td,.cmp th{font-size:14px;padding:9px 4px}.road{grid-template-columns:minmax(0,1fr)}}
+/* Plus Jakarta Sans ma wysoki ascent (17/4 px przy 16 px), więc litery siedzą ok. 1 px za nisko;
+   w przyciskach i pigułkach dajemy 2 px więcej paddingu na dole, żeby tekst był na środku */
 /* header extras */
 .icb{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none;color:var(--ink)}
 .meb{border:0;background:none;padding:0;cursor:pointer;border-radius:50%}
