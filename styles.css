@@ -440,3 +440,9 @@ body.touring .tourbtn{display:none}
 .btn,.chip,.seg button,.cbtn,.lang button{padding-bottom:1px}
 .nav a{padding:9px 12px 11px}
 @media(max-width:1240px){.nav a{padding:9px 8px 11px}.nav a::after{left:8px;right:8px}}
+/* zapisane i porównanie */
+.savedc{display:grid;gap:10px;align-content:start}
+.cmpo th{vertical-align:top;text-align:left;min-width:220px;color:var(--ink);font-size:15px}
+.cmpo td:not(:first-child){text-align:left}
+.cmpo .mini{display:grid;gap:8px}
+.cmpo .ph{border-radius:12px;overflow:hidden}

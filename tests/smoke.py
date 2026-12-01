@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 URL = (pathlib.Path(__file__).resolve().parent.parent / 'index.html').as_uri()
 VIEWS = ['start', 'oferty', 'oferta-3', 'ekipa', 'czat', 'konto', 'weryfikacja', 'quiz', 'rejestracja',
          'wlasciciel', 'kandydaci', 'dodaj', 'rozliczenia', 'premium', 'projekt', 'hipotezy',
-         'prywatnosc', 'zbiorka', 'sciana', 'erasmus']
+         'prywatnosc', 'zbiorka', 'sciana', 'erasmus', 'zapisane', 'porownaj']
 
 problems = []
 with sync_playwright() as p:
