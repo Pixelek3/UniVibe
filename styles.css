@@ -69,6 +69,8 @@ main{max-width:1240px;margin:0 auto;padding:28px max(16px,3vw) 96px}
 .meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--mut)}
 /* home */
 .hello{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.hello.solo{grid-template-columns:minmax(0,1fr)}
+.hello.solo .hero h1{max-width:28ch}
 .hero{background:var(--brand);color:#fff;border-radius:22px;padding:28px;display:grid;gap:14px;align-content:space-between}
 .hero h1{max-width:18ch}
 .hero p{max-width:46ch;opacity:.95}

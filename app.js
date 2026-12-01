@@ -152,12 +152,12 @@ const lt=x=>Array.isArray(x)?x[S.lang==='en'?1:0]:x;
 const V={};
 V.start=()=>{const steps=[[L('Konto założone','Account created'),'#konto',true],[L('Mail uczelniany potwierdzony','University email confirmed'),'#weryfikacja',S.verified>=2],[L('Tożsamość przez mObywatel','Identity via mObywatel'),'#weryfikacja',S.verified>=3],[L('Quiz stylu życia','Lifestyle quiz'),'#quiz',!!S.quiz]];const done=steps.filter(s=>s[2]).length;
  const list=offersFor(S.city).filter(o=>o.wer&&o.werW).sort((a,b)=>(myMin(a)??99)-(myMin(b)??99)).slice(0,3);
- return `<section class="hello"><div class="hero"><h1>${L('Cześć Ola, znajdźmy Ci pokój na nowy rok akademicki','Hi Ola, let\'s find you a room for the new academic year')}</h1>
+ return `<section class="hello${done===4?' solo':''}"><div class="hero"><h1>${L('Cześć Ola, znajdźmy Ci pokój na nowy rok akademicki','Hi Ola, let\'s find you a room for the new academic year')}</h1>
   <p style="font-weight:700">${ic('pin',18)} ${S.city} · ${cnt(offersFor(S.city).length,'oferta','oferty','ofert','listing','listings')} · ${cnt((CITY[S.city]||[]).length,'uczelnia','uczelnie','uczelni','university','universities')}</p>
   <p>${L('Każda oferta w UniVibe ma podane wszystkie koszty z góry, a właściciele i ogłoszenia przechodzą weryfikację. Bez zaliczek przed obejrzeniem.','Every UniVibe listing shows all costs up front, and owners and listings are verified. No deposits before a viewing.')}</p>
   <div class="row"><a class="btn" href="#oferty">${ic('search',20)} ${L('Przeglądaj oferty','Browse listings')}</a><a class="btn gh" href="#ekipa">${ic('team',20)} ${L('Znajdź współlokatorów','Find flatmates')}</a></div></div>
- <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>${L('Twoje konto','Your account')}</h2><span class="tag ${done===4?'ok':'warn'}">${done} ${L('z','of')} 4</span></div><div class="bar" style="margin-top:12px"><div style="width:${done*25}%"></div></div>
-  <div class="steps">${steps.map((s,i)=>`<a class="st ${s[2]?'done':''}" href="${s[1]}"><i>${s[2]?ic('check',16):i+1}</i><span>${s[0]}</span>${s[2]?'':`<b style="color:var(--brand-ink)">${L('Dokończ','Finish')}</b>`}</a>`).join('')}</div></div></section>
+${done===4?'':` <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>${L('Twoje konto','Your account')}</h2><span class="tag ${done===4?'ok':'warn'}">${done} ${L('z','of')} 4</span></div><div class="bar" style="margin-top:12px"><div style="width:${done*25}%"></div></div>
+  <div class="steps">${steps.map((s,i)=>`<a class="st ${s[2]?'done':''}" href="${s[1]}"><i>${s[2]?ic('check',16):i+1}</i><span>${s[0]}</span>${s[2]?'':`<b style="color:var(--brand-ink)">${L('Dokończ','Finish')}</b>`}</a>`).join('')}</div></div>`}</section>
  <div class="sec"><h2>${L('Zweryfikowane oferty dla Ciebie','Verified listings for you')}</h2><a href="#oferty">${L('Wszystkie oferty','All listings')}</a></div>
  <div class="grid">${list.map(card).join('')}</div>
  <div class="sec"><h2>${L('Dlaczego UniVibe','Why UniVibe')}</h2></div>
