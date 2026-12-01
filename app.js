@@ -157,7 +157,7 @@ V.start=()=>{const steps=[[L('Konto założone','Account created'),'#konto',true
  return `<section class="hello${done===4?' solo':''}"><div class="hero"><div class="hero-t"><h1>${L('Cześć Ola, znajdźmy Ci pokój na nowy rok akademicki','Hi Ola, let\'s find you a room for the new academic year')}</h1>
   <p class="hfact">${ic('pin',18)} ${S.city} · ${cnt(offersFor(S.city).length,'oferta','oferty','ofert','listing','listings')} · ${cnt((CITY[S.city]||[]).length,'uczelnia','uczelnie','uczelni','university','universities')}</p>
   <p>${L('Każda oferta w UniVibe ma podane wszystkie koszty z góry, a właściciele i ogłoszenia przechodzą weryfikację. Bez zaliczek przed obejrzeniem.','Every UniVibe listing shows all costs up front, and owners and listings are verified. No deposits before a viewing.')}</p>
-  <div class="row"><a class="btn pri" href="#oferty">${ic('search',20)} ${L('Przeglądaj oferty','Browse listings')}</a><a class="btn" href="#ekipa">${ic('team',20)} ${L('Znajdź współlokatorów','Find flatmates')}</a></div></div><div class="hero-ph">${room({hue:18,id:1,typ:'pokój'},0)}</div></div>
+  <div class="row"><a class="btn pri" href="#oferty">${ic('search',20)} ${L('Przeglądaj oferty','Browse listings')}</a><a class="btn" href="#ekipa">${ic('team',20)} ${L('Znajdź współlokatorów','Find flatmates')}</a></div></div><div class="hero-ph">${room({hue:18,id:1,typ:'pokój'},0).replace('loading="lazy"','fetchpriority="high"')}</div></div>
 ${done===4?'':` <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>${L('Twoje konto','Your account')}</h2><span class="tag ${done===4?'ok':'warn'}">${done} ${L('z','of')} 4</span></div><div class="bar" style="margin-top:12px"><div style="width:${done*25}%"></div></div>
   <div class="steps">${steps.map((s,i)=>`<a class="st ${s[2]?'done':''}" href="${s[1]}"><i>${s[2]?ic('check',16):i+1}</i><span>${s[0]}</span>${s[2]?'':`<b style="color:var(--brand-ink)">${L('Dokończ','Finish')}</b>`}</a>`).join('')}</div></div>`}</section>
  <div class="sec"><h2>${L('Zweryfikowane oferty dla Ciebie','Verified listings for you')}</h2><a href="#oferty">${L('Wszystkie oferty','All listings')}</a></div>
@@ -190,7 +190,7 @@ function results(){const el=document.getElementById('res');if(!el)return;const f
  const head=`<p style="margin-bottom:12px;font-weight:600">${A.length} ${S.lang==='en'?(A.length===1?'listing':'listings'):pl3(A.length,'oferta','oferty','ofert')}</p>`;
  if(!A.length){el.innerHTML=head+`<div class="empty"><h3>${L('Brak ofert dla tych filtrów','No listings match these filters')}</h3><p class="mut" style="margin:6px 0 14px">${L('Podnieś budżet albo zmień dzielnicę.','Raise your budget or change the district.')}</p><button class="btn" data-act="freset">${L('Wyczyść filtry','Clear filters')}</button></div>`;return}
  if(f.view!=='mapa'&&MAP.m){MAP.m.remove();MAP.m=null}
- if(f.view==='mapa'&&window.L&&!MAP.fail){realMap(el,head,A);return}
+ if(f.view==='mapa'&&!MAP.fail){if(window.L){realMap(el,head,A);return}el.innerHTML=head+`<div class="map lmap" aria-busy="true" style="display:grid;place-items:center"><p class="mut">${L('Wczytuję mapę…','Loading the map…')}</p></div>`;loadLeaflet().then(()=>results(),()=>{MAP.fail=true;results()});return}
  if(f.view==='mapa'){const ds=[...new Set(offersFor(S.city).map(o=>o.d))];const pos=d=>S.city==='Kraków'&&POSK[d]?POSK[d]:(()=>{const i=ds.indexOf(d),a=i/ds.length*6.28+.4;return[50+Math.cos(a)*30,46+Math.sin(a)*26]})();const cnt={};
   el.innerHTML=head+`<div class="map"><svg viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true">${S.city==='Kraków'?'<path d="M0 44 C20 40 30 46 42 41 S52 46 58 43 S74 48 84 44 S96 40 100 42" fill="none" style="stroke:var(--river)" stroke-width="3.2"/>':''}<ellipse cx="50" cy="28" rx="9" ry="6" style="fill:var(--blk);stroke:var(--blkl)" stroke-width=".4"/><path d="M0 20H100M30 0V62.5M70 0V62.5M0 52H100" style="stroke:var(--mgrid)" stroke-width=".6"/></svg>
   ${A.map(o=>{const p=pos(o.d);const k=cnt[o.d]=(cnt[o.d]||0)+1;return `<a class="pin ${o.wer&&o.werW?'ok':''}" style="left:${p[0]}%;top:${p[1]+6+(k-1)*9}%" href="#oferta-${o.id}">${zl(total(o))}</a>`}).join('')}</div><p class="mut" style="font-size:14px;margin-top:8px">${L('Zielona ramka: oferta w pełni zweryfikowana. Mapa poglądowa.','Green border: fully verified listing. Illustrative map.')}</p>`;return}
@@ -202,6 +202,9 @@ const geoOf=o=>{const c=(window.CITY_GEO||{})[o.c]||[52.07,19.48];const h=hash(S
  const ds=[...new Set(offersFor(o.c).map(x=>x.d))],i=Math.max(0,ds.indexOf(o.d)),a=i/ds.length*6.283+.6,r=ds.length>1?.014:0;
  return[c[0]+Math.sin(a)*r+jit[0],c[1]+Math.cos(a)*r*1.6+jit[1]]};
 const MAP={m:null,city:null,tiles:null,layer:null,fail:false,ok:false,fit:false};
+/* biblioteka map ładowana dopiero po kliknięciu „Mapa” (ok. 160 KB mniej przy starcie); jej CSS przed styles.css, żeby nasze reguły wygrywały */
+let leafletP=null;
+const loadLeaflet=()=>leafletP||(leafletP=new Promise((ok,fail)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='vendor/leaflet/leaflet.css';document.head.insertBefore(c,document.querySelector('link[href="styles.css"]'));const j=document.createElement('script');j.src='vendor/leaflet/leaflet.js';j.onload=ok;j.onerror=fail;document.head.appendChild(j)}));
 const mapTiles=()=>{if(MAP.m)MAP.m.getContainer().classList.toggle('mdark',isDark())};
 function realMap(el,head,A){const LF=window.L;
  if(MAP.m&&(!document.body.contains(MAP.m.getContainer())||MAP.city!==S.city)){MAP.m.remove();MAP.m=null}
