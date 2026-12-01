@@ -121,8 +121,8 @@ textarea.inp{padding:10px 12px;min-height:96px;resize:vertical}
 .lmap{aspect-ratio:auto;height:clamp(380px,62vh,600px);isolation:isolate;z-index:0}
 .lmap.leaflet-container{font:inherit;background:var(--mapbg)}
 .lpin{background:none;border:0}
-.lmap.mdark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.85) saturate(.6)}
 .lpin .pin{left:0;top:0}
+.lmap a.pin{color:var(--ink)}.lmap a.pin:hover{color:#141217}
 .lmap .leaflet-bar a{background:var(--card);color:var(--ink);border-color:var(--line)}
 .lmap .leaflet-control-attribution{font-size:11px;background:color-mix(in srgb,var(--card) 85%,transparent);color:var(--mut)}
 .lmap .leaflet-control-attribution a{color:var(--brand-ink)}

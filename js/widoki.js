@@ -46,7 +46,10 @@ function results(){const el=document.getElementById('res');if(!el)return;const f
   el.innerHTML=head+`<div class="map"><svg viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true">${S.city==='Kraków'?'<path d="M0 44 C20 40 30 46 42 41 S52 46 58 43 S74 48 84 44 S96 40 100 42" fill="none" style="stroke:var(--river)" stroke-width="3.2"/>':''}<ellipse cx="50" cy="28" rx="9" ry="6" style="fill:var(--blk);stroke:var(--blkl)" stroke-width=".4"/><path d="M0 20H100M30 0V62.5M70 0V62.5M0 52H100" style="stroke:var(--mgrid)" stroke-width=".6"/></svg>
   ${A.map(o=>{const p=pos(o.d);const k=cnt[o.d]=(cnt[o.d]||0)+1;return `<a class="pin ${o.wer&&o.werW?'ok':''}" style="left:${p[0]}%;top:${p[1]+6+(k-1)*9}%" href="#oferta-${o.id}">${zl(total(o))}</a>`}).join('')}</div><p class="mut" style="font-size:14px;margin-top:8px">${L('Zielona ramka: oferta w pełni zweryfikowana. Mapa poglądowa.','Green border: fully verified listing. Illustrative map.')}</p>`;return}
  el.innerHTML=head+`<div class="grid">${A.map(card).join('')}</div>`}
-/* prawdziwa mapa: Leaflet + kafelki OpenStreetMap (w trybie ciemnym odwrócone filtrem CSS); bez internetu (albo gdy kafelki są zablokowane) wraca mapa poglądowa */
+/* prawdziwa mapa: Leaflet + szare kafelki Esri (jasne i ciemne, podkład i osobna warstwa nazw).
+   Nie kafelki OpenStreetMap: ich serwery blokują zapytania bez nagłówka Referer, a otwarta z pliku strona go nie wysyła.
+   Bez internetu (albo gdy kafelki są zablokowane) wraca mapa poglądowa */
+const ESRI=k=>`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${isDark()?'Dark':'Light'}_Gray_${k}/MapServer/tile/{z}/{y}/{x}`;
 const KRK={'Stare Miasto':[50.0628,19.9348],'Kazimierz':[50.051,19.9445],'Podgórze':[50.044,19.95],'Krowodrza':[50.073,19.921],'Czarnowiejska':[50.0665,19.9185],'Bronowice':[50.081,19.892],'Grzegórzki':[50.057,19.9585],'Nowa Huta':[50.0735,20.0385]};
 const geoOf=o=>{const c=(window.CITY_GEO||{})[o.c]||[52.07,19.48];const h=hash(String(o.id)),jit=[((h%200)-100)/100*.0025,(((h>>>8)%200)-100)/100*.004];
  if(o.c==='Kraków'&&KRK[o.d])return[KRK[o.d][0]+jit[0],KRK[o.d][1]+jit[1]];
@@ -56,12 +59,13 @@ const MAP={m:null,city:null,tiles:null,layer:null,fail:false,ok:false,fit:false}
 /* biblioteka map ładowana dopiero po kliknięciu „Mapa” (ok. 160 KB mniej przy starcie); jej CSS przed styles.css, żeby nasze reguły wygrywały */
 let leafletP=null;
 const loadLeaflet=()=>leafletP||(leafletP=new Promise((ok,fail)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='vendor/leaflet/leaflet.css';document.head.insertBefore(c,document.querySelector('link[href="styles.css"]'));const j=document.createElement('script');j.src='vendor/leaflet/leaflet.js';j.onload=ok;j.onerror=fail;document.head.appendChild(j)}));
-const mapTiles=()=>{if(MAP.m)MAP.m.getContainer().classList.toggle('mdark',isDark())};
+const mapTiles=()=>{if(!MAP.m)return;MAP.tiles.setUrl(ESRI('Base'));MAP.labels.setUrl(ESRI('Reference'))};
 function realMap(el,head,A){const LF=window.L;
  if(MAP.m&&(!document.body.contains(MAP.m.getContainer())||MAP.city!==S.city)){MAP.m.remove();MAP.m=null}
  if(!MAP.m){el.innerHTML=head+`<div class="map lmap" id="lmap" role="region" aria-label="${L('Mapa ofert','Listings map')}"></div><p class="mut" style="font-size:14px;margin-top:8px">${L('Zielona ramka: oferta w pełni zweryfikowana. Mapę możesz przesuwać i przybliżać. Lokalizacje ofert są przybliżone.','Green border: fully verified listing. Drag and zoom the map. Listing locations are approximate.')}</p>`;
   const m=LF.map('lmap',{scrollWheelZoom:true});MAP.m=m;MAP.city=S.city;MAP.ok=false;MAP.fit=true;
-  MAP.tiles=LF.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);mapTiles();
+  MAP.tiles=LF.tileLayer(ESRI('Base'),{maxZoom:16,attribution:'Kafelki &copy; <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);
+  MAP.labels=LF.tileLayer(ESRI('Reference'),{maxZoom:16,pane:'overlayPane'}).addTo(m);
   MAP.tiles.on('tileload',()=>{MAP.ok=true});
   MAP.tiles.on('tileerror',()=>{if(MAP.ok||MAP.fail)return;MAP.fail=true;m.remove();MAP.m=null;results()});
   MAP.layer=LF.layerGroup().addTo(m)}

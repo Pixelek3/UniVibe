@@ -48,7 +48,8 @@ Czysty HTML/CSS/JS, bez frameworka i bez kroku budowania. Otwórz `index.html` w
 - logo: `LOGO(tło, znak)` w `js/ludzie.js` (nagłówek w `index.html`, stopka, okładka pokazu) to wersja na małe rozmiary;
   wzorce w `brand/logo/`, favicon i ikony w `icons/`, podgląd linku `share.png`. Nie wracaj do starego domku
 - `data/miasta.js`: współrzędne tych 98 miast (`CITY_GEO`) do mapy ofert
-- mapa ofert: Leaflet 1.9.4 z cdnjs + kafelki OpenStreetMap (`realMap()`); w kodzie Leaflet to `window.L`,
+- mapa ofert: Leaflet 1.9.4 (lokalnie w vendor/) + szare kafelki Esri, jasne i ciemne (`realMap()`). NIE kafelki
+  tile.openstreetmap.org: blokują zapytania bez nagłówka Referer, a strona otwarta z pliku go nie wysyła (błąd 403). W kodzie Leaflet to `window.L`,
   bo `L` to funkcja tłumaczeń. Kraków ma współrzędne dzielnic w `KRK`, inne miasta rozkładają oferty wokół centrum.
   Bez internetu lub gdy kafelki są blokowane wraca stara mapa poglądowa w SVG
 
