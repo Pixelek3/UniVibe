@@ -187,10 +187,32 @@ function results(){const el=document.getElementById('res');if(!el)return;const f
  A.sort(f.sort==='m2'?(a,b)=>b.m2-a.m2:f.sort==='near'?(a,b)=>(myMin(a)??99)-(myMin(b)??99):(a,b)=>total(a)-total(b));
  const head=`<p style="margin-bottom:12px;font-weight:600">${A.length} ${S.lang==='en'?(A.length===1?'listing':'listings'):pl3(A.length,'oferta','oferty','ofert')}</p>`;
  if(!A.length){el.innerHTML=head+`<div class="empty"><h3>${L('Brak ofert dla tych filtrów','No listings match these filters')}</h3><p class="mut" style="margin:6px 0 14px">${L('Podnieś budżet albo zmień dzielnicę.','Raise your budget or change the district.')}</p><button class="btn" data-act="freset">${L('Wyczyść filtry','Clear filters')}</button></div>`;return}
+ if(f.view!=='mapa'&&MAP.m){MAP.m.remove();MAP.m=null}
+ if(f.view==='mapa'&&window.L&&!MAP.fail){realMap(el,head,A);return}
  if(f.view==='mapa'){const ds=[...new Set(offersFor(S.city).map(o=>o.d))];const pos=d=>S.city==='Kraków'&&POSK[d]?POSK[d]:(()=>{const i=ds.indexOf(d),a=i/ds.length*6.28+.4;return[50+Math.cos(a)*30,46+Math.sin(a)*26]})();const cnt={};
   el.innerHTML=head+`<div class="map"><svg viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true">${S.city==='Kraków'?'<path d="M0 44 C20 40 30 46 42 41 S52 46 58 43 S74 48 84 44 S96 40 100 42" fill="none" style="stroke:var(--river)" stroke-width="3.2"/>':''}<ellipse cx="50" cy="28" rx="9" ry="6" style="fill:var(--blk);stroke:var(--blkl)" stroke-width=".4"/><path d="M0 20H100M30 0V62.5M70 0V62.5M0 52H100" style="stroke:var(--mgrid)" stroke-width=".6"/></svg>
   ${A.map(o=>{const p=pos(o.d);const k=cnt[o.d]=(cnt[o.d]||0)+1;return `<a class="pin ${o.wer&&o.werW?'ok':''}" style="left:${p[0]}%;top:${p[1]+6+(k-1)*9}%" href="#oferta-${o.id}">${zl(total(o))}</a>`}).join('')}</div><p class="mut" style="font-size:14px;margin-top:8px">${L('Zielona ramka: oferta w pełni zweryfikowana. Mapa poglądowa.','Green border: fully verified listing. Illustrative map.')}</p>`;return}
  el.innerHTML=head+`<div class="grid">${A.map(card).join('')}</div>`}
+/* prawdziwa mapa: Leaflet + kafelki OpenStreetMap (w trybie ciemnym odwrócone filtrem CSS); bez internetu (albo gdy kafelki są zablokowane) wraca mapa poglądowa */
+const KRK={'Stare Miasto':[50.0628,19.9348],'Kazimierz':[50.051,19.9445],'Podgórze':[50.044,19.95],'Krowodrza':[50.073,19.921],'Czarnowiejska':[50.0665,19.9185],'Bronowice':[50.081,19.892],'Grzegórzki':[50.057,19.9585],'Nowa Huta':[50.0735,20.0385]};
+const geoOf=o=>{const c=(window.CITY_GEO||{})[o.c]||[52.07,19.48];const h=hash(String(o.id)),jit=[((h%200)-100)/100*.0025,(((h>>>8)%200)-100)/100*.004];
+ if(o.c==='Kraków'&&KRK[o.d])return[KRK[o.d][0]+jit[0],KRK[o.d][1]+jit[1]];
+ const ds=[...new Set(offersFor(o.c).map(x=>x.d))],i=Math.max(0,ds.indexOf(o.d)),a=i/ds.length*6.283+.6,r=ds.length>1?.014:0;
+ return[c[0]+Math.sin(a)*r+jit[0],c[1]+Math.cos(a)*r*1.6+jit[1]]};
+const MAP={m:null,city:null,tiles:null,layer:null,fail:false,ok:false,fit:false};
+const mapTiles=()=>{if(MAP.m)MAP.m.getContainer().classList.toggle('mdark',isDark())};
+function realMap(el,head,A){const LF=window.L;
+ if(MAP.m&&(!document.body.contains(MAP.m.getContainer())||MAP.city!==S.city)){MAP.m.remove();MAP.m=null}
+ if(!MAP.m){el.innerHTML=head+`<div class="map lmap" id="lmap" role="region" aria-label="${L('Mapa ofert','Listings map')}"></div><p class="mut" style="font-size:14px;margin-top:8px">${L('Zielona ramka: oferta w pełni zweryfikowana. Mapę możesz przesuwać i przybliżać. Lokalizacje ofert są przybliżone.','Green border: fully verified listing. Drag and zoom the map. Listing locations are approximate.')}</p>`;
+  const m=LF.map('lmap',{scrollWheelZoom:true});MAP.m=m;MAP.city=S.city;MAP.ok=false;MAP.fit=true;
+  MAP.tiles=LF.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(m);mapTiles();
+  MAP.tiles.on('tileload',()=>{MAP.ok=true});
+  MAP.tiles.on('tileerror',()=>{if(MAP.ok||MAP.fail)return;MAP.fail=true;m.remove();MAP.m=null;results()});
+  MAP.layer=LF.layerGroup().addTo(m)}
+ else el.firstElementChild.outerHTML=head;
+ MAP.layer.clearLayers();
+ const pts=A.map(o=>{const p=geoOf(o);LF.marker(p,{icon:LF.divIcon({className:'lpin',html:`<a class="pin ${o.wer&&o.werW?'ok':''}" href="#oferta-${o.id}">${zl(total(o))}</a>`,iconSize:[0,0]}),title:lt(o.t),keyboard:false,riseOnHover:true}).addTo(MAP.layer);return p});
+ if(MAP.fit){MAP.fit=false;const c=(window.CITY_GEO||{})[S.city];if(pts.length>1)MAP.m.fitBounds(pts,{padding:[50,50],maxZoom:15});else if(pts.length)MAP.m.setView(pts[0],14);else MAP.m.setView(c||[52.07,19.48],c?12:6)}}
 
 V.oferta=id=>{const o=findO(id);if(!o)return `<a class="back" href="#oferty">← ${L('Oferty','Listings')}</a><div class="empty"><h3>${L('Nie ma takiej oferty','Listing not found')}</h3></div>`;
  const mies=o.czynsz+o.media+o.net+o.admin,sv=S.saved.has(o.id);
@@ -587,7 +609,7 @@ function header(){const ow=S.role==='owner';
 const isDark=()=>{if(S.theme)return S.theme==='dark';const a=document.documentElement.dataset.theme;return a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 function applyTheme(){const r=document.documentElement;r.classList.toggle('dk',S.theme==='dark');r.classList.toggle('lt',S.theme==='light');if(S.theme)r.style.colorScheme=S.theme;themeUI()}
 new MutationObserver(()=>{const r=document.documentElement;if(S.theme&&(r.classList.contains('dk')!==(S.theme==='dark')||r.classList.contains('lt')!==(S.theme==='light')))applyTheme();else themeUI()}).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-theme']});
-function themeUI(){const b=document.getElementById('themeb'),d=isDark();b.innerHTML=ic(d?'sun':'moon',20);const t=d?L('Włącz tryb jasny','Switch to light mode'):L('Włącz tryb ciemny','Switch to dark mode');b.setAttribute('aria-label',t);b.title=t}
+function themeUI(){const b=document.getElementById('themeb'),d=isDark();b.innerHTML=ic(d?'sun':'moon',20);const t=d?L('Włącz tryb jasny','Switch to light mode'):L('Włącz tryb ciemny','Switch to dark mode');b.setAttribute('aria-label',t);b.title=t;mapTiles()}
 function route(keep){const h=location.hash.slice(1)||'start';const m=h.match(/^([a-z]+)(?:-(\d+))?$/);const v=m&&V[m[1]]?m[1]:'start';const y=window.scrollY;
  document.documentElement.lang=S.lang;
  if(OWNV.includes(v)){S.role='owner';S.otab=v==='wlasciciel'?'oferty':v}else if(v!=='projekt'&&v!=='oferta')S.role='student';

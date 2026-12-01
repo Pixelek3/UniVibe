@@ -34,6 +34,10 @@ Czysty HTML/CSS/JS, bez frameworka i bez kroku budowania. Otwórz `index.html` w
   oraz `prefers-color-scheme`; NIE używaj `light-dark()` (nie działało w podglądzie)
 - `app.js`: cała logika w jednym bloku `{ ... }`
 - `data/uczelnie.js`: 358 uczelni w 98 miastach (`nazwa|miasto|typ`)
+- `data/miasta.js`: współrzędne tych 98 miast (`CITY_GEO`) do mapy ofert
+- mapa ofert: Leaflet 1.9.4 z cdnjs + kafelki OpenStreetMap (`realMap()`); w kodzie Leaflet to `window.L`,
+  bo `L` to funkcja tłumaczeń. Kraków ma współrzędne dzielnic w `KRK`, inne miasta rozkładają oferty wokół centrum.
+  Bez internetu lub gdy kafelki są blokowane wraca stara mapa poglądowa w SVG
 
 Najważniejsze elementy `app.js`:
 - `S`: cały stan aplikacji (miasto, język, rola, ekipa, czaty, pokaz…); stan znika po odświeżeniu (celowo)
