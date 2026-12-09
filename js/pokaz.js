@@ -22,7 +22,7 @@ S.cover=null;S.auto=false;let autoT=null;const AUTO_MS=9000;
 const fsOn=()=>!!document.fullscreenElement;
 function coverHTML(kind){const sc=[{hue:18,id:1,typ:'pokój'},{hue:150,id:3,typ:'całe mieszkanie'},{hue:205,id:2,typ:'pokój dwuosobowy'}];
  const pics=`<div class="cv-pics">${sc.map((o,i)=>`<div class="cv-pic p${i}">${room(o,[0,1,3][i])}<span>${['1570 zł','1470 zł','1130 zł'][i]} <small>${L('z opłatami','incl. bills')}</small></span></div>`).join('')}</div>`;
- const logo=`<div class="cv-logo">${LOGO('#fff','#ff5b3a')}UniVibe</div>`;
+ const logo=`<div class="cv-logo">${LOGO('#fff')}UniVibe</div>`;
  const who=`<p class="cv-who">${L('Projekt wykonali','Project by')}: <b>Maciej Latos</b> · <b>Karolina Sadurska</b></p>`;
  if(kind==='intro')return `<div class="cover" role="dialog" aria-modal="true" aria-label="${L('Pokaz','Demo')}"><div class="cv-in"><div class="cv-txt">${logo}
   <h1>${L('Bezpieczny najem i zgrana ekipa dla studentów','Safe renting and a well-matched group for students')}</h1>

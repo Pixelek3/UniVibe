@@ -51,7 +51,7 @@ Czysty HTML/CSS/JS, bez frameworka i bez kroku budowania. Otwórz `index.html` w
 - `vendor/` (Figtree, Leaflet) i `img/ph/` (zdjęcia 400/800 px): wszystko lokalnie, żeby działało bez internetu
 - `data/uczelnie.js`: 358 uczelni w 98 miastach (`nazwa|miasto|typ`)
 - logo: `LOGO(tło, znak)` w `js/ludzie.js` (nagłówek w `index.html`, stopka, okładka pokazu) to wersja na małe rozmiary;
-  wzorce w `brand/logo/`, favicon i ikony w `icons/`, podgląd linku `share.png`. Znak: dach nad dwiema sylwetkami (dopasowanie współlokatorów); nie wracaj do starego domku ani do „Domu z inicjałów”
+  wzorce w `brand/logo/`, favicon i ikony w `icons/`, podgląd linku `share.png`. Znak: cienki dach nad dwiema sylwetkami połączonymi falą, odcienie pomarańczu z gradientem (dopasowanie współlokatorów); `LOGO()` bez kafelka, `LOGO(kolor)` na kafelku; nie wracaj do starego domku ani do „Domu z inicjałów”
 - `data/miasta.js`: współrzędne tych 98 miast (`CITY_GEO`) do mapy ofert
 - mapa ofert: Leaflet 1.9.4 (lokalnie w vendor/) + szare kafelki Esri, jasne i ciemne (`realMap()`). NIE kafelki
   tile.openstreetmap.org: blokują zapytania bez nagłówka Referer, a strona otwarta z pliku go nie wysyła (błąd 403). W kodzie Leaflet to `window.L`,
