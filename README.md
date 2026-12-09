@@ -43,10 +43,10 @@ CLAUDE.md         kontekst projektu dla Claude Code
 ```
 
 ## Logo
-Koncept „Dom z inicjałów”: odwrócone V (dach) nad literą U (ściany), czyli inicjały UniVibe ułożone w dom.
-Kolor #ff5b3a, na kafelku biały znak. Pliki w `brand/logo/`:
+Koncept „Ekipa pod dachem”: cienki dach nad dwiema sylwetkami połączonymi falą, czyli dopasowani współlokatorzy pod wspólnym dachem.
+Odcienie pomarańczu marki (#e8432a → #ff5b3a → #ffc4a3) z gradientami; ikony aplikacji na białym tle. Pliki w `brand/logo/`:
 
-- `univibe-symbol-color.svg` wzorzec (wypełnione kształty), `univibe-black.svg`, `univibe-white.svg`, `univibe-square.svg`
-- `univibe-app-icon.svg` ikona na pomarańczowym kafelku, `univibe-symbol-small.svg` grubsza wersja na małe rozmiary (favicon)
+- `univibe-symbol-color.svg` wzorzec, `univibe-black.svg`, `univibe-white.svg`, `univibe-square.svg`
+- `univibe-app-icon.svg` ikona na białym kafelku, `univibe-symbol-small.svg` grubsza wersja na małe rozmiary (favicon)
 
 Zaprojektowane metodą logo-design-skill (audyt SVG: wzorzec 100/100). Przed oficjalnym użyciem sprawdźcie znak w bazie Urzędu Patentowego RP.
